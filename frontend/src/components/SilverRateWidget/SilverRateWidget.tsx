@@ -20,11 +20,7 @@ type HistoryResponse = {
   stale: boolean;
 };
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "/api"
-).replace(/\/+$/, "");
-
-const HISTORY_API = `${API_BASE_URL}/silver-history`;
+const HISTORY_API = "/.netlify/functions/silver-history";
 
 export default function SilverRateWidget({
   price,

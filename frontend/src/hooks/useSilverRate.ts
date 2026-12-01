@@ -3,11 +3,9 @@ import { useEffect, useState } from "react";
 import type { SilverRate } from "../types/silver";
 
 // Use the configured backend URL, or Vite's /api proxy locally.
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "/api"
-).replace(/\/+$/, "");
-
-const API_URL = `${API_BASE_URL}/silver-rate/retail`;
+// Local development uses NestJS.
+// Netlify production uses the existing Netlify Function.
+const API_URL = "/.netlify/functions/silver-rate";
 
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 

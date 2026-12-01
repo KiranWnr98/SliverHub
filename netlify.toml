@@ -1,10 +1,14 @@
+
 [build]
   command = "npm run build"
   publish = "frontend/dist"
   functions = "netlify/functions"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-  force = false
+[functions]
+  node_bundler = "zisi"
+
+[dev]
+  command = "npm run dev --workspace frontend"
+  targetPort = 5173
+  port = 8888
+  autoLaunch = false
