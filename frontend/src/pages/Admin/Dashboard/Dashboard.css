@@ -1,0 +1,770 @@
+/* SilverHub Admin Dashboard — Premium Luxury Visual System */
+
+/* =========================================
+   DASHBOARD BASE
+========================================= */
+
+.dashboard-page {
+  width: 100%;
+  min-width: 0;
+  color: #17283d;
+  font-family: 'Inter', sans-serif;
+}
+
+/* =========================================
+   DASHBOARD HERO
+========================================= */
+
+.dashboard-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 232px;
+  margin-bottom: 22px;
+  padding: 34px 46px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 215, 199, 0.45);
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 20, 36, 0.97) 0%,
+      rgba(7, 20, 36, 0.86) 43%,
+      rgba(7, 20, 36, 0.08) 100%
+    ),
+    url('/images/admin-hero.png') center 45% / cover no-repeat;
+}
+
+.dashboard-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 610px;
+}
+
+.dashboard-hero-eyebrow {
+  color: #d8b77e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.dashboard-hero h1 {
+  margin: 15px 0 8px;
+  color: #fffaf2;
+  font-family: Inter, Arial, sans-serif;
+  font-size: clamp(38px, 4vw, 53px);
+  font-weight: 500;
+  line-height: 1.04;
+}
+
+.dashboard-hero p {
+  color: rgba(255, 250, 242, 0.82);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   PREMIUM SUMMARY CARDS
+========================================= */
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.metric-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 142px;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 19px 19px 15px;
+
+  border: 1px solid #e9e1d6;
+  border-radius: 10px;
+
+  background: #fffdf9;
+
+  box-shadow: 0 2px 8px rgba(25, 34, 46, 0.025);
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+/* Elegant gold side accent */
+
+.metric-card::before {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 3px 3px 0;
+
+  background: linear-gradient(
+    180deg,
+    #e5cfaa 0%,
+    #b58b50 100%
+  );
+
+  content: '';
+  opacity: 0.9;
+}
+
+/* Card hover */
+
+.metric-card:hover {
+  transform: translateY(-3px);
+  border-color: #d9c5a6;
+
+  box-shadow:
+    0 8px 22px rgba(25, 34, 46, 0.07);
+}
+
+/* Card headings */
+
+.metric-card > p {
+  margin: 0;
+
+  color: #344b65;
+
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+}
+
+/* Large metric values */
+
+.metric-card > strong {
+  display: block;
+
+  margin: 9px 0;
+
+  color: #a77c42;
+
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(27px, 2.4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monthly growth */
+
+.metric-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: #52795e;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* =========================================
+   DASHBOARD CONTENT PANELS
+========================================= */
+
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  overflow: hidden;
+
+  border: 1px solid #e9e1d6;
+  border-radius: 10px;
+
+  background: #fffdf9;
+
+  box-shadow: 0 2px 8px rgba(25, 34, 46, 0.025);
+}
+
+.panel-heading {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 17px 19px;
+
+  border-bottom: 1px solid #eee8df;
+}
+
+.panel-kicker {
+  display: block;
+  margin-bottom: 4px;
+
+  color: #a78350;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.panel-heading h2 {
+  margin: 0 0 4px;
+
+  color: #17283d;
+
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.panel-heading p {
+  margin: 0;
+  color: #8a929b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.panel-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+
+  color: #967344;
+
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panel-link:hover {
+  color: #6f512b;
+}
+
+.panel-heading-mark {
+  flex: 0 0 auto;
+  color: #8f795b;
+}
+
+/* =========================================
+   RECENT ORDERS TABLE
+========================================= */
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.dashboard-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dashboard-panel th {
+  padding: 12px 15px;
+
+  color: #858d96;
+  background: #faf8f3;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.dashboard-panel td {
+  padding: 13px 15px;
+
+  border-top: 1px solid #f0ece5;
+
+  color: #657080;
+  font-size: 10px;
+}
+
+.dashboard-panel tbody tr {
+  transition: background 160ms ease;
+}
+
+.dashboard-panel tbody tr:hover {
+  background: #fcfaf6;
+}
+
+.dashboard-panel td.order-id {
+  color: #24364b;
+  font-weight: 700;
+}
+
+.status-pill {
+  display: inline-block;
+
+  padding: 5px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 3px;
+
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.status-processing {
+  border-color: #ead9b8;
+  color: #98713b;
+  background: #fbf5e9;
+}
+
+.status-shipped {
+  border-color: #d8e0e8;
+  color: #60758d;
+  background: #f2f5f8;
+}
+
+.status-delivered {
+  border-color: #d9e5d9;
+  color: #5b785f;
+  background: #f1f6f0;
+}
+
+/* =========================================
+   BEST-SELLING PRODUCTS
+========================================= */
+
+.bestsellers-list {
+  padding: 0 17px;
+}
+
+.bestseller-row {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 11px;
+
+  border-bottom: 1px solid #eee9e1;
+}
+
+.bestseller-row:last-child {
+  border-bottom: 0;
+}
+
+.bestseller-index {
+  flex: 0 0 20px;
+
+  color: #b49a73;
+
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bestseller-image {
+  display: grid;
+  flex: 0 0 45px;
+
+  width: 45px;
+  height: 45px;
+
+  place-items: center;
+  overflow: hidden;
+
+  border: 1px solid #eee8df;
+  border-radius: 5px;
+
+  background: #faf8f3;
+}
+
+.bestseller-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.bestseller-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bestseller-details strong {
+  overflow: hidden;
+
+  color: #2d3c50;
+
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bestseller-details small {
+  color: #9299a1;
+  font-size: 9px;
+}
+
+.bestseller-sold {
+  flex: 0 0 auto;
+
+  color: #26374c;
+
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.bestseller-sold small {
+  display: block;
+  margin-top: 2px;
+
+  color: #969da5;
+
+  font-size: 8px;
+  font-weight: 400;
+}
+
+/* =========================================
+   DASHBOARD DISCLAIMER
+========================================= */
+
+.dashboard-disclaimer {
+  margin-top: 14px;
+  color: #9a9fa5;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-hero {
+    min-height: 190px;
+    padding: 25px 24px;
+    border-radius: 9px;
+    background-position: 62% center;
+  }
+
+  .dashboard-hero h1 {
+    max-width: 390px;
+    font-size: clamp(32px, 8vw, 42px);
+  }
+
+  .dashboard-hero p {
+    max-width: 250px;
+    font-size: 11px;
+  }
+
+  .metrics-grid {
+    gap: 9px;
+  }
+
+  .metric-card {
+    min-height: 128px;
+    padding: 15px 13px 12px;
+    border-radius: 8px;
+  }
+
+  .metric-card > p {
+    font-size: 10px;
+  }
+
+  .metric-card > strong {
+    font-size: clamp(23px, 6vw, 29px);
+  }
+
+  .dashboard-panels {
+    gap: 12px;
+    margin-top: 13px;
+  }
+
+  .panel-heading {
+    min-height: 76px;
+    padding: 14px;
+  }
+
+  .panel-heading h2 {
+    font-size: 20px;
+  }
+
+  .dashboard-panel th,
+  .dashboard-panel td {
+    padding: 10px 11px;
+  }
+
+  .bestsellers-list {
+    padding: 0 13px;
+  }
+
+  .bestseller-row {
+    min-height: 62px;
+    gap: 9px;
+  }
+
+  .bestseller-image {
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+  }
+}
+
+@media (max-width: 380px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-card {
+    min-height: 112px;
+  }
+
+  .metric-card > strong {
+    font-size: 28px;
+  }
+
+  .dashboard-hero {
+    min-height: 175px;
+    padding: 20px 17px;
+  }
+
+  .dashboard-hero h1 {
+    font-size: 31px;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+  }
+
+  .panel-link {
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   ADMIN LOGIN SUCCESS NOTIFICATION
+========================================= */
+
+.admin-login-success {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: max-content;
+  max-width: calc(100vw - 48px);
+
+  padding: 16px 20px;
+
+  background: #ffffff;
+
+  border: 1px solid #d1fae5;
+  border-left: 4px solid #16a34a;
+  border-radius: 12px;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.10);
+
+  animation:
+    adminToastSlideIn 0.4s ease forwards;
+}
+
+/* =========================================
+   SUCCESS ICON
+========================================= */
+
+.admin-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 45px;
+  height: 45px;
+
+  background: #dcfce7;
+  color: #16a34a;
+
+  border-radius: 50%;
+
+  flex-shrink: 0;
+}
+
+/* =========================================
+   NOTIFICATION CONTENT
+========================================= */
+
+.admin-success-content {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-success-content strong {
+  color: #166534;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-success-content span {
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+.admin-success-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.admin-success-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* =========================================
+   SLIDE IN ANIMATION
+========================================= */
+
+@keyframes adminToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =========================================
+   SLIDE OUT ANIMATION
+========================================= */
+
+.admin-login-success.admin-toast-slide-out {
+  animation:
+    adminToastSlideOut 0.4s ease forwards;
+}
+
+@keyframes adminToastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+/* =========================================
+   MOBILE NOTIFICATION RESPONSIVE
+========================================= */
+
+@media screen and (max-width: 600px) {
+  .admin-login-success {
+    top: 15px;
+    right: 15px;
+    left: 15px;
+
+    width: auto;
+    max-width: none;
+
+    padding: 14px;
+
+    gap: 10px;
+  }
+
+  .admin-success-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .admin-success-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .admin-success-content strong {
+    font-size: 14px;
+  }
+
+  .admin-success-content span {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-success,
+  .admin-login-success.admin-toast-slide-out {
+    animation: none;
+  }
+}

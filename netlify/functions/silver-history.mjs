@@ -10,15 +10,23 @@ function formatDate(date) {
   return date.toISOString().slice(0, 10);
 }
 
-// Supports ISO dates, Unix seconds and Unix milliseconds
+// SUPPORT ISO DATE, UNIX SECONDS AND MILLISECONDS
 function parseTimestamp(value) {
   if (typeof value === "number") {
-    return value < 1e12 ? value * 1000 : value;
+    return value < 1e12
+      ? value * 1000
+      : value;
   }
 
-  if (typeof value === "string" && /^\d+$/.test(value)) {
+  if (
+    typeof value === "string" &&
+    /^\d+$/.test(value)
+  ) {
     const number = Number(value);
-    return number < 1e12 ? number * 1000 : number;
+
+    return number < 1e12
+      ? number * 1000
+      : number;
   }
 
   return Date.parse(value);
@@ -27,18 +35,24 @@ function parseTimestamp(value) {
 export const handler = async () => {
   try {
     if (!API_KEY) {
-      throw new Error("METALCHARTS_API_KEY is missing");
+      throw new Error(
+        "METALCHARTS_API_KEY is missing"
+      );
     }
 
     const now = Date.now();
 
+    // RETURN CACHED HISTORY
     if (
       cachedHistory &&
       now - lastFetched < CACHE_DURATION
     ) {
       return {
         statusCode: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
         body: JSON.stringify(cachedHistory),
       };
     }
@@ -46,7 +60,9 @@ export const handler = async () => {
     const today = new Date();
     const startDate = new Date(today);
 
-    startDate.setUTCDate(startDate.getUTCDate() - 14);
+    startDate.setUTCDate(
+      startDate.getUTCDate() - 14
+    );
 
     const params = new URLSearchParams({
       start: formatDate(startDate),
@@ -89,33 +105,50 @@ export const handler = async () => {
       );
     }
 
+    // VALIDATE AND FORMAT HISTORICAL PRICES
     const history = result.data
       .map((item) => {
-        const timestamp = parseTimestamp(item.timestamp);
-        const closePrice = Number(item.close ?? item.price);
+        const timestamp = parseTimestamp(
+          item.timestamp
+        );
+
+        const closePrice = Number(
+          item.close ?? item.price
+        );
+
+        if (
+          !Number.isFinite(timestamp) ||
+          !Number.isFinite(closePrice) ||
+          closePrice <= 0
+        ) {
+          return null;
+        }
 
         const date = new Date(timestamp);
+
+        if (Number.isNaN(date.getTime())) {
+          return null;
+        }
 
         return {
           date: formatDate(date),
           timestamp: date.toISOString(),
-          price: closePrice * RETAIL_ADJUSTMENT,
+          price:
+            closePrice * RETAIL_ADJUSTMENT,
         };
       })
-      .filter(
-        (item) =>
-          !Number.isNaN(Date.parse(item.timestamp)) &&
-          Number.isFinite(item.price) &&
-          item.price > 0
-      )
+      .filter((item) => item !== null)
       .sort(
         (a, b) =>
-          Date.parse(a.timestamp) - Date.parse(b.timestamp)
+          Date.parse(a.timestamp) -
+          Date.parse(b.timestamp)
       )
       .slice(-5);
 
     if (history.length === 0) {
-      throw new Error("No valid historical silver prices found");
+      throw new Error(
+        "No valid historical silver prices found"
+      );
     }
 
     cachedHistory = {
@@ -129,21 +162,34 @@ export const handler = async () => {
 
     lastFetched = Date.now();
 
-    console.log("Silver 999 historical data updated:", history);
+    console.log(
+      "Silver 999 historical data updated:",
+      history
+    );
 
     return {
       statusCode: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
       body: JSON.stringify(cachedHistory),
     };
 
   } catch (error) {
-    console.error("Silver history error:", error.message);
+    console.error(
+      "Silver history error:",
+      error.message
+    );
 
+    // RETURN LAST AVAILABLE HISTORY
     if (cachedHistory) {
       return {
         statusCode: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
         body: JSON.stringify({
           ...cachedHistory,
           stale: true,
@@ -153,7 +199,10 @@ export const handler = async () => {
 
     return {
       statusCode: 503,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
       body: JSON.stringify({
         error: "Historical silver prices unavailable",
         details: error.message,

@@ -9,20 +9,29 @@ let lastFetched = 0;
 export const handler = async () => {
   try {
     if (!API_KEY) {
-      throw new Error("METALCHARTS_API_KEY is missing");
+      throw new Error(
+        "METALCHARTS_API_KEY is missing"
+      );
     }
 
     const now = Date.now();
 
-    if (cachedRate && now - lastFetched < CACHE_DURATION) {
+    // RETURN CACHED SILVER RATE
+    if (
+      cachedRate &&
+      now - lastFetched < CACHE_DURATION
+    ) {
       return {
         statusCode: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
         body: JSON.stringify(cachedRate),
       };
     }
 
-    // Fetch 999 silver spot price in INR per gram
+    // FETCH 999 SILVER RATE
     const url =
       "https://api.metalcharts.org/v1/prices/?symbols=XAG&currency=INR&unit=g";
 
@@ -45,14 +54,21 @@ export const handler = async () => {
     }
 
     const silver = result.data?.XAG;
+
     const price999 = Number(silver?.price);
 
-    if (!Number.isFinite(price999) || price999 <= 0) {
-      throw new Error("Invalid silver price from MetalCharts");
+    if (
+      !Number.isFinite(price999) ||
+      price999 <= 0
+    ) {
+      throw new Error(
+        "Invalid silver price from MetalCharts"
+      );
     }
 
-    // 999 silver estimated retail rate
-    const price999Retail = price999 * RETAIL_ADJUSTMENT;
+    // ESTIMATED RETAIL SILVER RATE
+    const price999Retail =
+      price999 * RETAIL_ADJUSTMENT;
 
     cachedRate = {
       price: price999Retail * 1000,
@@ -61,27 +77,45 @@ export const handler = async () => {
       purity: 999,
       currency: "INR",
       unit: "kg",
-      timestamp: silver.timestamp || result.timestamp,
-      stale: Boolean(silver.stale || result.isStale),
+      timestamp:
+        silver.timestamp ||
+        result.timestamp ||
+        new Date().toISOString(),
+      stale: Boolean(
+        silver.stale || result.isStale
+      ),
     };
 
     lastFetched = Date.now();
 
-    console.log("Silver 999 rate updated:", price999Retail);
+    console.log(
+      "Silver 999 rate updated:",
+      price999Retail
+    );
 
     return {
       statusCode: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
       body: JSON.stringify(cachedRate),
     };
 
   } catch (error) {
-    console.error("MetalCharts silver rate error:", error.message);
+    console.error(
+      "MetalCharts silver rate error:",
+      error.message
+    );
 
+    // RETURN LAST AVAILABLE RATE
     if (cachedRate) {
       return {
         statusCode: 200,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
         body: JSON.stringify({
           ...cachedRate,
           stale: true,
@@ -91,7 +125,10 @@ export const handler = async () => {
 
     return {
       statusCode: 503,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
       body: JSON.stringify({
         error: "Silver rate currently unavailable",
         details: error.message,

@@ -1,0 +1,357 @@
+
+// =====================================================
+// SILVERHUB - E-COMMERCE DATABASE DESIGN
+// Database: PostgreSQL
+// Purpose: Silver Jewellery E-Commerce Application
+// =====================================================
+
+// =====================================================
+// 1. USERS - Customer and Admin Accounts
+// =====================================================
+
+Table users {
+  id uuid [primary key]
+  first_name varchar(100) [not null]
+  last_name varchar(100)
+  email varchar(255) [not null, unique]
+  phone varchar(20)
+  password_hash varchar(255) [not null]
+  profile_image_url text
+  role varchar(20) [not null, default: 'customer']
+  email_verified boolean [default: false]
+  is_active boolean [default: true]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 2. ADDRESSES - Customer Delivery Addresses
+// =====================================================
+
+Table addresses {
+  id uuid [primary key]
+  user_id uuid [not null]
+  recipient_name varchar(150) [not null]
+  phone varchar(20) [not null]
+  address_line1 varchar(255) [not null]
+  address_line2 varchar(255)
+  city varchar(100) [not null]
+  state varchar(100) [not null]
+  postal_code varchar(20) [not null]
+  country varchar(100) [default: 'India']
+  is_default boolean [default: false]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 3. CATEGORIES - Jewellery Categories
+// =====================================================
+
+Table categories {
+  id uuid [primary key]
+  name varchar(100) [not null]
+  slug varchar(120) [not null, unique]
+  description text
+  image_url text
+  is_active boolean [default: true]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 4. PRODUCTS - Jewellery Product Details
+// =====================================================
+
+Table products {
+  id uuid [primary key]
+  category_id uuid [not null]
+  sku varchar(100) [unique]
+  name varchar(200) [not null]
+  slug varchar(220) [not null, unique]
+  description text
+  price decimal(12,2) [not null]
+  compare_at_price decimal(12,2)
+  weight decimal(10,3)
+  purity varchar(50)
+  stock_quantity integer [default: 0]
+  is_featured boolean [default: false]
+  is_active boolean [default: true]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 5. PRODUCT_IMAGES - Multiple Product Images
+// =====================================================
+
+Table product_images {
+  id uuid [primary key]
+  product_id uuid [not null]
+  image_url text [not null]
+  alt_text varchar(255)
+  display_order integer [default: 0]
+  is_primary boolean [default: false]
+  created_at timestamp [default: `now()`]
+}
+
+// =====================================================
+// 6. CARTS - Customer Shopping Cart
+// =====================================================
+
+Table carts {
+  id uuid [primary key]
+  user_id uuid [not null, unique]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 7. CART_ITEMS - Products Inside Shopping Cart
+// =====================================================
+
+Table cart_items {
+  id uuid [primary key]
+  cart_id uuid [not null]
+  product_id uuid [not null]
+  quantity integer [not null, default: 1]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+
+  indexes {
+    (cart_id, product_id) [unique]
+  }
+}
+
+// =====================================================
+// 8. WISHLISTS - Customer Wishlist
+// =====================================================
+
+Table wishlists {
+  id uuid [primary key]
+  user_id uuid [not null, unique]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 9. WISHLIST_ITEMS - Saved Wishlist Products
+// =====================================================
+
+Table wishlist_items {
+  id uuid [primary key]
+  wishlist_id uuid [not null]
+  product_id uuid [not null]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (wishlist_id, product_id) [unique]
+  }
+}
+
+// =====================================================
+// 10. ORDERS - Customer Orders
+// =====================================================
+
+Table orders {
+  id uuid [primary key]
+  order_number varchar(50) [not null, unique]
+  user_id uuid [not null]
+  address_id uuid
+  order_status varchar(30) [not null, default: 'pending']
+  payment_status varchar(30) [not null, default: 'pending']
+  subtotal decimal(12,2) [not null]
+  shipping_charge decimal(12,2) [default: 0]
+  discount_amount decimal(12,2) [default: 0]
+  tax_amount decimal(12,2) [default: 0]
+  total_amount decimal(12,2) [not null]
+  currency varchar(10) [default: 'INR']
+  customer_notes text
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 11. ORDER_ITEMS - Products Purchased in an Order
+// =====================================================
+
+Table order_items {
+  id uuid [primary key]
+  order_id uuid [not null]
+  product_id uuid
+  product_name varchar(200) [not null]
+  product_sku varchar(100)
+  unit_price decimal(12,2) [not null]
+  quantity integer [not null]
+  total_price decimal(12,2) [not null]
+  created_at timestamp [default: `now()`]
+}
+
+// =====================================================
+// 12. ORDER_STATUS_HISTORY - Order Tracking
+// =====================================================
+
+Table order_status_history {
+  id uuid [primary key]
+  order_id uuid [not null]
+  status varchar(30) [not null]
+  notes text
+  changed_by uuid
+  created_at timestamp [default: `now()`]
+}
+
+// =====================================================
+// 13. PAYMENTS - Payment Transactions
+// =====================================================
+
+Table payments {
+  id uuid [primary key]
+  order_id uuid [not null]
+  provider varchar(100)
+  payment_method varchar(50)
+  transaction_id varchar(255)
+  provider_reference varchar(255)
+  amount decimal(12,2) [not null]
+  currency varchar(10) [default: 'INR']
+  status varchar(30) [not null, default: 'pending']
+  paid_at timestamp
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 14. INVENTORY_MOVEMENTS - Stock Management
+// =====================================================
+
+Table inventory_movements {
+  id uuid [primary key]
+  product_id uuid [not null]
+  changed_by uuid
+  quantity_change integer [not null]
+  reason varchar(100)
+  reference_id uuid
+  notes text
+  created_at timestamp [default: `now()`]
+}
+
+// =====================================================
+// 15. STORE_SETTINGS - Store Configuration
+// =====================================================
+
+Table store_settings {
+  id uuid [primary key]
+  setting_key varchar(100) [not null, unique]
+  setting_value text
+  description text
+  updated_by uuid
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 16. BANNERS - Homepage Promotional Banners
+// =====================================================
+
+Table banners {
+  id uuid [primary key]
+  title varchar(200) [not null]
+  subtitle varchar(255)
+  image_url text [not null]
+  link_url text
+  display_order integer [default: 0]
+  is_active boolean [default: true]
+  start_date timestamp
+  end_date timestamp
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+// =====================================================
+// 17. REVIEWS - Customer Product Reviews
+// =====================================================
+
+Table reviews {
+  id uuid [primary key]
+  product_id uuid [not null]
+  user_id uuid [not null]
+  rating integer [not null]
+  comment text
+  is_verified_purchase boolean [default: false]
+  is_approved boolean [default: false]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+
+  indexes {
+    (product_id, user_id) [unique]
+  }
+}
+
+// =====================================================
+// 18. SILVER_RATES - Silver Price Information
+// =====================================================
+
+Table silver_rates {
+  id uuid [primary key]
+  currency varchar(10) [default: 'INR']
+  rate_per_gram decimal(12,2) [not null]
+  source varchar(150)
+  effective_at timestamp [not null]
+  created_by uuid
+  created_at timestamp [default: `now()`]
+}
+
+// =====================================================
+// FOREIGN KEY RELATIONSHIPS
+// =====================================================
+
+// Users and Addresses
+Ref: addresses.user_id > users.id
+
+// Categories and Products
+Ref: products.category_id > categories.id
+
+// Products and Images
+Ref: product_images.product_id > products.id
+
+// Users and Carts
+Ref: carts.user_id > users.id
+
+// Carts and Cart Items
+Ref: cart_items.cart_id > carts.id
+Ref: cart_items.product_id > products.id
+
+// Users and Wishlists
+Ref: wishlists.user_id > users.id
+
+// Wishlists and Wishlist Items
+Ref: wishlist_items.wishlist_id > wishlists.id
+Ref: wishlist_items.product_id > products.id
+
+// Users and Orders
+Ref: orders.user_id > users.id
+Ref: orders.address_id > addresses.id
+
+// Orders and Order Items
+Ref: order_items.order_id > orders.id
+Ref: order_items.product_id > products.id
+
+// Order Status Tracking
+Ref: order_status_history.order_id > orders.id
+Ref: order_status_history.changed_by > users.id
+
+// Payments
+Ref: payments.order_id > orders.id
+
+// Inventory
+Ref: inventory_movements.product_id > products.id
+Ref: inventory_movements.changed_by > users.id
+
+// Store Administration
+Ref: store_settings.updated_by > users.id
+
+// Silver Rate Administration
+Ref: silver_rates.created_by > users.id
+
+// Reviews
+Ref: reviews.product_id > products.id
+Ref: reviews.user_id > users.id

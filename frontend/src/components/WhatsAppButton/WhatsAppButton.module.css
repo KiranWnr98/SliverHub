@@ -1,0 +1,232 @@
+.whatsappFloat {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  z-index: 9999;
+
+  width: 64px;
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Pure metallic silver */
+  background: linear-gradient(
+    135deg,
+    #8e949b 0%,
+    #c0c5ca 25%,
+    #9299a1 50%,
+    #d0d4d8 75%,
+    #858c94 100%
+  );
+
+  color: #0b1b2d;
+  border: 1px solid #737b84;
+  border-radius: 50%;
+
+  box-shadow:
+    0 5px 15px rgba(0, 0, 0, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35);
+
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.whatsappFloat:hover {
+  transform: scale(1.08);
+
+  background: linear-gradient(
+    135deg,
+    #777f88,
+    #aeb5bc,
+    #858d96
+  );
+
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.35);
+}
+
+.whatsappFloat svg {
+  width: 32px;
+  height: 32px;
+  color: #0b1b2d;
+}
+
+/* Silver chat bubble */
+.tooltip {
+  position: absolute;
+  right: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  padding: 13px 22px;
+
+  background: linear-gradient(
+    135deg,
+    #9299a1,
+    #c0c5ca,
+    #858d96
+  );
+
+  color: #142333;
+  border: 1px solid #737b84;
+  border-radius: 5px;
+
+  font-family: "Cormorant Garamond", serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+  opacity: 1;
+  visibility: visible;
+
+  transition: all 0.3s ease;
+}
+
+/* Speech bubble arrow */
+.tooltip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -9px;
+
+  width: 16px;
+  height: 16px;
+
+  background: #a5abb2;
+  border-top: 1px solid #737b84;
+  border-right: 1px solid #737b84;
+
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.whatsappFloat:hover .tooltip {
+  color: #142333;
+}
+
+@media (max-width: 600px) {
+  .whatsappFloat {
+    right: 18px;
+    bottom: 18px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .tooltip {
+    right: 66px;
+    padding: 10px 15px;
+    font-size: 15px;
+  }
+}
+
+/* =========================================
+   WHATSAPP VIBRATION & BLINKING EFFECT
+========================================= */
+
+.whatsappFloat {
+  isolation: isolate;
+  overflow: visible;
+  animation: whatsappVibration 2s infinite;
+}
+
+/* Backside green ripple effect */
+
+.whatsappFloat::before,
+.whatsappFloat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+
+  border: 3px solid #a8a9ad;
+
+  box-shadow:
+    0 0 8px rgba(192, 192, 192, 1),
+    0 0 16px rgba(192, 192, 192, 0.9),
+    0 0 24px rgba(192, 192, 192, 0.6);
+
+  animation: whatsappRipple 2s ease-out infinite;
+}
+
+.whatsappFloat::after {
+  animation-delay: 0.25s;
+}
+
+@keyframes whatsappRipple {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  30% {
+    opacity: 0.9;
+  }
+
+  65%, 100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+/* Light vibration animation */
+
+@keyframes whatsappVibration {
+  0%, 25%, 100% {
+    transform: rotate(0deg);
+  }
+
+  5%, 15% {
+    transform: rotate(-5deg);
+  }
+
+  10%, 20% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Reduce motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsappFloat,
+  .whatsappFloat::before,
+  .whatsappFloat::after {
+    animation: none;
+  }
+}
+
+/* Hide tooltip by default */
+
+.tooltip {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* Show tooltip only on hover */
+
+.whatsappFloat:hover .tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Disable tooltip on mobile touch screens */
+
+@media (hover: none) {
+  .whatsappFloat:hover .tooltip {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 768px) {
+  .whatsappFloat {
+    bottom: calc(
+      90px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
