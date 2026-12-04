@@ -24,3 +24,458 @@
   background: #c9bda9;
 }
 
+/* =========================================
+   ANNOUNCEMENT BAR ALIGNMENT
+========================================= */
+
+.announcement {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 145px;
+  box-sizing: border-box;
+}
+
+.announcement-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* =========================================
+   SOCIAL MEDIA ICONS - RIGHT SIDE
+========================================= */
+
+.announcement-socials {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* =========================================
+   SOFT 3D NEUMORPHISM ICONS
+========================================= */
+
+.announcement-socials .social-soft-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  background: #f1e9dd;
+  color: #0b1b2d;
+
+  border: none;
+  border-radius: 8px;
+  text-decoration: none;
+
+  box-shadow:
+    3px 3px 6px rgba(0, 0, 0, 0.22),
+    -3px -3px 6px rgba(255, 255, 255, 0.18);
+
+  cursor: pointer;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    color 0.3s ease;
+}
+
+/* 3D PRESSED HOVER ANIMATION */
+
+.announcement-socials .social-soft-icon:hover {
+  transform: scale(0.94);
+
+  box-shadow:
+    inset 3px 3px 6px #c6beb2,
+    inset -3px -3px 6px #ffffff;
+}
+
+/* BRAND COLOURS ON HOVER */
+
+.announcement-socials .social-youtube:hover {
+  color: #ff0000;
+}
+
+.announcement-socials .social-instagram:hover {
+  color: #e1306c;
+}
+
+.announcement-socials .social-facebook:hover {
+  color: #1877f2;
+}
+
+/* CLICK ANIMATION */
+
+.announcement-socials .social-soft-icon:active {
+  transform: scale(0.85);
+}
+
+/* ICON SIZE */
+
+.announcement-socials .social-soft-icon svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   TABLET AND MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+  .announcement {
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .announcement-socials {
+    position: static;
+    transform: none;
+    gap: 12px;
+  }
+
+  .announcement-content {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .announcement-content {
+    font-size: 10px;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .announcement-socials .social-soft-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .announcement-socials .social-soft-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-socials .social-soft-icon {
+    transition: none;
+  }
+
+  .announcement-socials .social-soft-icon:hover,
+  .announcement-socials .social-soft-icon:active {
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   MOBILE ANNOUNCEMENT BAR FIX
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+  .announcement {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: unset !important;
+    height: auto !important;
+
+    padding: 7px 10px !important;
+    gap: 8px !important;
+
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  /* Announcement text */
+
+  .announcement-content {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    width: 100%;
+    gap: 5px !important;
+
+    font-size: 10px !important;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .announcement-content span {
+    white-space: nowrap;
+  }
+
+  .announcement-content svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .announcement-content i {
+    width: 1px;
+    height: 10px;
+    background: #b5a17d;
+    flex-shrink: 0;
+  }
+
+  /* Social media icons alignment */
+
+  .announcement-socials {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    gap: 14px !important;
+
+    margin: 0 !important;
+    padding: 3px 0 5px;
+  }
+
+  /* Soft 3D icons */
+
+  .announcement-socials .social-soft-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px !important;
+    height: 32px !important;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+    background: #f1e9dd;
+    color: #0b1b2d;
+
+    box-shadow:
+      3px 3px 6px #cec5b7,
+      -3px -3px 6px #ffffff;
+
+    text-decoration: none;
+
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .announcement-socials .social-soft-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .announcement-socials .social-soft-icon:active {
+    transform: scale(0.90);
+
+    box-shadow:
+      inset 3px 3px 6px #cec5b7,
+      inset -3px -3px 6px #ffffff;
+  }
+
+  .announcement-socials .social-youtube:active {
+    color: #ff0000;
+  }
+
+  .announcement-socials .social-instagram:active {
+    color: #e1306c;
+  }
+
+  .announcement-socials .social-facebook:active {
+    color: #1877f2;
+  }
+}
+
+/* Extra small mobile screens */
+
+@media screen and (max-width: 360px) {
+
+  .announcement-content {
+    font-size: 9px !important;
+    gap: 4px !important;
+  }
+
+  .announcement-socials {
+    gap: 12px !important;
+  }
+
+  .announcement-socials .social-soft-icon {
+    width: 29px !important;
+    height: 29px !important;
+  }
+}
+
+/* =========================================
+   MOBILE SINGLE LINE ANNOUNCEMENT BAR
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+  .announcement {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    width: 100%;
+    height: auto !important;
+    min-height: 30px !important;
+
+    padding: 4px 5px !important;
+    gap: 5px !important;
+
+    box-sizing: border-box;
+  }
+
+  /* ANNOUNCEMENT TEXT - SINGLE LINE */
+
+  .announcement-content {
+    order: 1 !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    flex: 1;
+    min-width: 0;
+    width: auto !important;
+
+    font-size: clamp(7px, 1.8vw, 10px) !important;
+    line-height: 1.2 !important;
+
+    white-space: nowrap !important;
+
+    gap: 2px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+
+  .announcement-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  .announcement-content span {
+    display: inline-block !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .announcement-content svg {
+    width: 9px !important;
+    height: 9px !important;
+    flex-shrink: 0;
+  }
+
+  .announcement-content i {
+    display: block !important;
+    width: 1px !important;
+    height: 7px !important;
+
+    background: #b5a17d;
+    margin: 0 !important;
+    flex-shrink: 0;
+  }
+
+  /* SOCIAL MEDIA ICONS - SAME ROW */
+
+  .announcement-socials {
+    order: 2 !important;
+
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    width: auto !important;
+    flex-shrink: 0 !important;
+
+    gap: 5px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* SOFT 3D SOCIAL ICONS */
+
+  .announcement-socials .social-soft-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px !important;
+    height: 22px !important;
+
+    border-radius: 5px !important;
+    flex-shrink: 0;
+
+    background: #f1e9dd;
+    color: #0b1b2d;
+
+    box-shadow:
+      2px 2px 4px #cec5b7,
+      -2px -2px 4px #ffffff;
+  }
+
+  .announcement-socials .social-soft-icon svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+
+  .announcement-content {
+    gap: 5px !important;
+    justify-content: space-between !important;
+  }
+
+  .announcement-content i {
+    margin: 0 2px !important;
+  }
+
+  .announcement-content span {
+    letter-spacing: 0.1px;
+    white-space: nowrap !important;
+  }
+
+}

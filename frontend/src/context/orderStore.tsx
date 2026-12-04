@@ -1,4 +1,4 @@
-export type PaymentMethod = "UPI" | "Card" | "COD";
+export type PaymentMethod = "UPI" | "Card";
 
 export type OrderItem = {
   id: string | number;
@@ -50,15 +50,48 @@ export function getOrders(): Order[] {
 
   if (!email) return [];
 
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(`silverhub-orders-${email}`) || "[]"
-    );
+  const storageKey = `silverhub-orders-${email}`;
+  let saved: unknown;
 
-    return Array.isArray(saved) ? saved : [];
-  } catch {
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  } catch (error) {
+    console.error("Unable to read saved customer orders.", error);
     return [];
   }
+
+  if (!Array.isArray(saved)) return [];
+
+  let migrated = false;
+  const orders = (saved as Order[]).map((order) => {
+    const storedMethod = (order as { paymentMethod: unknown }).paymentMethod;
+    const storedStatus = (order as { paymentStatus: unknown }).paymentStatus;
+    const isLegacyMethod =
+      typeof storedMethod === "string" &&
+      /^(?:cod|cash[\s_-]+on[\s_-]+delivery)$/i.test(storedMethod.trim());
+    const isLegacyStatus =
+      typeof storedStatus === "string" &&
+      /^cod$/i.test(storedStatus.trim());
+
+    if (!isLegacyMethod && !isLegacyStatus) return order;
+
+    migrated = true;
+    return {
+      ...order,
+      ...(isLegacyMethod ? { paymentMethod: "UPI" as const } : {}),
+      ...(isLegacyStatus ? { paymentStatus: "Pending" as const } : {}),
+    };
+  });
+
+  if (migrated) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(orders));
+    } catch (error) {
+      console.error("Unable to migrate saved customer orders.", error);
+    }
+  }
+
+  return orders;
 }
 
 export function saveOrder(order: Order) {

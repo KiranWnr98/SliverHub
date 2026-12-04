@@ -79,7 +79,7 @@ const getCatalogueImage = (productName: string): string => {
   else if (/earring|jhumka|stud/.test(name)) category = 'Earrings';
   else if (/bangle|kada|bracelet/.test(name)) category = 'Bangles';
   else if (/necklace|chain|pendant/.test(name)) category = 'Necklaces';
-  else if (/anklet/.test(name)) category = 'Bangles';
+  else if (/anklet/.test(name)) category = 'Anklets';
 
   const matchedProduct = catalogueProducts.find(
     (product) => product.category.toLowerCase() === category.toLowerCase(),

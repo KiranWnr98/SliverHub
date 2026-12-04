@@ -10,6 +10,7 @@ import {
 
 import { categories } from '../../data/categories';
 import CategoryCard from '../../components/CategoryCard/CategoryCard';
+import CategoryImage from '../../components/CategoryImage/CategoryImage';
 import './Collections.css';
 
 const curatedCollections = [
@@ -160,10 +161,9 @@ export default function Collections() {
                   className="curated-collection-image"
                   aria-label={`Explore ${collection.title}`}
                 >
-                  <img
-                    src={category.image}
+                  <CategoryImage
+                    image={category.image}
                     alt={collection.title}
-                    loading="lazy"
                   />
 
                   <span className="curated-image-arrow">

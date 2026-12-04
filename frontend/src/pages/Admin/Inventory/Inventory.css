@@ -314,7 +314,7 @@
 
 .restock-item:last-child { border-bottom: 0; }
 
-.restock-item img { width: 39px; height: 39px; flex: 0 0 39px; border-radius: 8px; object-fit: cover; background: #f2eee8; }
+.restock-item .inventory-restock-thumbnail { width: 39px; height: 39px; flex: 0 0 39px; border-radius: 8px; object-fit: cover; background: #f2eee8; }
 
 .restock-item span { min-width: 0; flex: 1; }
 
@@ -384,7 +384,7 @@
 
 .inventory-product-cell { min-width: 155px; display: flex; align-items: center; gap: 9px; }
 
-.inventory-product-cell img { width: 37px; height: 37px; flex: 0 0 37px; border-radius: 7px; object-fit: cover; background: #f2eee8; }
+.inventory-product-cell .admin-product-thumb { width: 37px; height: 37px; flex: 0 0 37px; border-radius: 7px; object-fit: cover; background: #f2eee8; }
 
 .inventory-product-cell strong { max-width: 150px; overflow: hidden; color: #24364b; text-overflow: ellipsis; font-size: 10px; }
 
@@ -425,6 +425,8 @@
 .inventory-detail-panel .inventory-panel-heading { margin: 0 0 12px; }
 
 .inventory-detail-image { width: 100%; height: 175px; border-radius: 10px; object-fit: cover; background: #f2eee8; }
+
+.inventory-page .admin-product-thumb-fallback { display: grid; place-items: center; color: #92764d; }
 
 .inventory-detail-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 12px 0; }
 

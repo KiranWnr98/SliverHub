@@ -20,37 +20,16 @@ import {
 } from 'lucide-react';
 import './Orders.css';
 import { products as catalogueProducts } from '../../../data/products';
-
-type OrderStatus = 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Returned';
-type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'COD' | 'Refunded';
-
-type OrderItem = {
-  id: number;
-  name: string;
-  image: string;
-  quantity: number;
-  price: number;
-};
-
-type Order = {
-  id: string;
-  customer: string;
-  email: string;
-  phone: string;
-  date: string;
-  paymentMethod: string;
-  paymentStatus: PaymentStatus;
-  status: OrderStatus;
-  address: string;
-  city: string;
-  pincode: string;
-  items: OrderItem[];
-  shipping: number;
-  trackingId?: string;
-  estimatedDelivery?: string;
-};
-
-const STORAGE_KEY = 'silverhub-admin-orders';
+import {
+  getMockOrderTotal,
+  getStoredMockOrders,
+  MOCK_ORDERS_STORAGE_KEY,
+} from '../../../data/mockPortal';
+import type {
+  MockOrder as Order,
+  OrderStatus,
+  PaymentStatus,
+} from '../../../data/mockPortal';
 
 // Use real catalogue image URLs instead of placeholder /images paths.
 // The demo orders contain a few names that differ from the current catalogue,
@@ -63,7 +42,7 @@ const getCatalogueImage = (productName: string): string => {
   else if (/earring|jhumka|stud/.test(name)) category = 'Earrings';
   else if (/bangle|kada|bracelet/.test(name)) category = 'Bangles';
   else if (/necklace|chain|pendant/.test(name)) category = 'Necklaces';
-  else if (/anklet/.test(name)) category = 'Bangles'; // Temporary fallback: no Anklets item exists in products.ts yet.
+  else if (/anklet/.test(name)) category = 'Anklets';
 
   const matchedProduct = catalogueProducts.find(
     (product) => product.category.toLowerCase() === category.toLowerCase(),
@@ -72,144 +51,6 @@ const getCatalogueImage = (productName: string): string => {
   return matchedProduct?.image || catalogueProducts[0]?.image || '';
 };
 
-const initialOrders: Order[] = [
-  {
-    id: 'SH-1048',
-    customer: 'Ananya Mehta',
-    email: 'ananya.mehta@example.com',
-    phone: '+91 98765 43210',
-    date: '2026-11-18T10:24:00',
-    paymentMethod: 'Online (UPI)',
-    paymentStatus: 'Paid',
-    status: 'Processing',
-    address: '4-12-56, Suryanagar',
-    city: 'Kakinada, Andhra Pradesh',
-    pincode: '533001',
-    shipping: 0,
-    items: [
-      { id: 1, name: 'Traditional Silver Kada', image: '/images/traditional-silver-jhumkas.png', quantity: 1, price: 2199 },
-      { id: 2, name: 'Classic Silver Ring', image: '/images/elegant-silver-ring.png', quantity: 1, price: 899 },
-      { id: 3, name: 'Pearl Silver Earrings', image: '/images/traditional-silver-jhumkas.png', quantity: 1, price: 1201 },
-    ],
-  },
-  {
-    id: 'SH-1047',
-    customer: 'Rohit Kumar',
-    email: 'rohit.kumar@example.com',
-    phone: '+91 98765 12345',
-    date: '2026-11-17T18:42:00',
-    paymentMethod: 'Card',
-    paymentStatus: 'Paid',
-    status: 'Shipped',
-    address: '12 Lake View Road',
-    city: 'Visakhapatnam, Andhra Pradesh',
-    pincode: '530001',
-    shipping: 0,
-    items: [{ id: 4, name: 'Elegant Silver Ring', image: '/images/elegant-silver-ring.png', quantity: 1, price: 2499 }],
-  },
-  {
-    id: 'SH-1046',
-    customer: 'Priya Sharma',
-    email: 'priya.sharma@example.com',
-    phone: '+91 91234 56780',
-    date: '2026-11-17T14:15:00',
-    paymentMethod: 'Cash on Delivery',
-    paymentStatus: 'COD',
-    status: 'Processing',
-    address: '8 Green Park',
-    city: 'Vijayawada, Andhra Pradesh',
-    pincode: '520010',
-    shipping: 0,
-    items: [
-      { id: 5, name: 'Silver Anklet', image: '/images/signup-pendant.png', quantity: 1, price: 1999 },
-      { id: 6, name: 'Silver Pendant', image: '/images/signup-pendant.png', quantity: 1, price: 1999 },
-    ],
-  },
-  {
-    id: 'SH-1045',
-    customer: 'Vikram Reddy',
-    email: 'vikram.reddy@example.com',
-    phone: '+91 99887 76655',
-    date: '2026-11-16T20:20:00',
-    paymentMethod: 'Online (UPI)',
-    paymentStatus: 'Paid',
-    status: 'Delivered',
-    address: '22 MG Road',
-    city: 'Rajahmundry, Andhra Pradesh',
-    pincode: '533101',
-    shipping: 0,
-    items: [{ id: 7, name: 'Silver Kada', image: '/images/traditional-silver-jhumkas.png', quantity: 1, price: 1899 }],
-  },
-  {
-    id: 'SH-1044',
-    customer: 'Meera Iyer',
-    email: 'meera.iyer@example.com',
-    phone: '+91 98760 11223',
-    date: '2026-11-16T11:05:00',
-    paymentMethod: 'Card',
-    paymentStatus: 'Paid',
-    status: 'Delivered',
-    address: '16 Palm Street',
-    city: 'Chennai, Tamil Nadu',
-    pincode: '600018',
-    shipping: 0,
-    items: [
-      { id: 8, name: 'Silver Chain', image: '/images/signup-pendant.png', quantity: 1, price: 2499 },
-      { id: 9, name: 'Silver Ring', image: '/images/elegant-silver-ring.png', quantity: 1, price: 1799 },
-      { id: 10, name: 'Silver Studs', image: '/images/traditional-silver-jhumkas.png', quantity: 1, price: 1600 },
-      { id: 11, name: 'Silver Bracelet', image: '/images/signup-pendant.png', quantity: 1, price: 1601 },
-    ],
-  },
-  {
-    id: 'SH-1043',
-    customer: 'Arjun Naik',
-    email: 'arjun.naik@example.com',
-    phone: '+91 90000 12345',
-    date: '2026-11-15T17:18:00',
-    paymentMethod: 'Cash on Delivery',
-    paymentStatus: 'COD',
-    status: 'Cancelled',
-    address: '5 Station Road',
-    city: 'Eluru, Andhra Pradesh',
-    pincode: '534001',
-    shipping: 0,
-    items: [{ id: 12, name: 'Silver Pendant', image: '/images/signup-pendant.png', quantity: 1, price: 999 }],
-  },
-  {
-    id: 'SH-1042',
-    customer: 'Sravani Das',
-    email: 'sravani.das@example.com',
-    phone: '+91 90123 45678',
-    date: '2026-11-14T15:10:00',
-    paymentMethod: 'Online (UPI)',
-    paymentStatus: 'Refunded',
-    status: 'Returned',
-    address: '31 Jubilee Hills',
-    city: 'Hyderabad, Telangana',
-    pincode: '500033',
-    shipping: 0,
-    items: [
-      { id: 13, name: 'Silver Earrings', image: '/images/traditional-silver-jhumkas.png', quantity: 1, price: 1499 },
-      { id: 14, name: 'Silver Ring', image: '/images/elegant-silver-ring.png', quantity: 1, price: 1499 },
-    ],
-  },
-  {
-    id: 'SH-1041',
-    customer: 'Karthik Rao',
-    email: 'karthik.rao@example.com',
-    phone: '+91 98888 77665',
-    date: '2026-11-14T10:02:00',
-    paymentMethod: 'Card',
-    paymentStatus: 'Paid',
-    status: 'Delivered',
-    address: '9 Beach Road',
-    city: 'Kakinada, Andhra Pradesh',
-    pincode: '533003',
-    shipping: 0,
-    items: [{ id: 15, name: 'Classic Silver Ring', image: '/images/elegant-silver-ring.png', quantity: 1, price: 1299 }],
-  },
-];
-
 const statusTabs: Array<'All Orders' | OrderStatus> = [
   'All Orders', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Returned',
 ];
@@ -217,13 +58,10 @@ const statusTabs: Array<'All Orders' | OrderStatus> = [
 const currency = (amount: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
 
-const orderTotal = (order: Order) =>
-  order.items.reduce((sum, item) => sum + item.price * item.quantity, 0) + order.shipping;
-
 const statusClass = (status: string) => status.toLowerCase().replace(/\s+/g, '-');
 
-const paymentMethods = ['UPI', 'Cash on Delivery', 'Credit/Debit Card', 'Net Banking'];
-const paymentStatuses: PaymentStatus[] = ['Pending', 'Paid', 'Failed', 'COD', 'Refunded'];
+const paymentMethods = ['UPI', 'Credit/Debit Card', 'Net Banking'];
+const paymentStatuses: PaymentStatus[] = ['Pending', 'Paid', 'Failed', 'Refunded'];
 
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(date));
@@ -232,14 +70,7 @@ const formatTime = (date: string) =>
   new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(date));
 
 export default function Orders() {
-  const [orders, setOrders] = useState<Order[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) as Order[] : initialOrders;
-    } catch {
-      return initialOrders;
-    }
-  });
+  const [orders, setOrders] = useState<Order[]>(getStoredMockOrders);
   const [activeTab, setActiveTab] = useState<'All Orders' | OrderStatus>('All Orders');
   const [search, setSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState('All Payments');
@@ -252,7 +83,7 @@ export default function Orders() {
   const [showFilters] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    localStorage.setItem(MOCK_ORDERS_STORAGE_KEY, JSON.stringify(orders));
   }, [orders]);
 
   const counts = useMemo(() => ({
@@ -272,9 +103,11 @@ export default function Orders() {
       const matchesSearch = !query || [
         order.id, order.customer, order.email, order.phone,
       ].some((value) => value.toLowerCase().includes(query));
-      const matchesPayment = paymentFilter === 'All Payments' ||
-        (paymentFilter === 'Paid' ? order.paymentStatus === 'Paid' :
-          paymentFilter === 'COD' ? (order.paymentStatus === 'COD' || order.paymentMethod === 'Cash on Delivery') : order.paymentStatus === 'Refunded');
+      const matchesPayment =
+        paymentFilter === 'All Payments' ||
+        (paymentFilter === 'Paid'
+          ? order.paymentStatus === 'Paid'
+          : order.paymentStatus === 'Refunded');
       const ageDays = (now.getTime() - new Date(order.date).getTime()) / 86400000;
       const matchesDate = dateFilter === 'All Time' ||
         (dateFilter === 'Last 7 Days' && ageDays <= 7) ||
@@ -306,7 +139,7 @@ export default function Orders() {
     const rows = filteredOrders.map((order) => [
       order.id, order.customer, order.email, order.date,
       order.items.reduce((sum, item) => sum + item.quantity, 0),
-      orderTotal(order), order.paymentMethod, order.paymentStatus, order.status,
+      getMockOrderTotal(order), order.paymentMethod, order.paymentStatus, order.status,
     ]);
     const csv = [headers, ...rows].map((row) =>
       row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','),
@@ -422,7 +255,7 @@ export default function Orders() {
         <label className="orders-select">
           <span>Payment:</span>
           <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value)}>
-            <option>All Payments</option><option>Paid</option><option>COD</option><option>Refunded</option>
+            <option>All Payments</option><option>Paid</option><option>Refunded</option>
           </select>
         </label>
         <label className="orders-select">
@@ -476,7 +309,7 @@ export default function Orders() {
                         <span>{order.items.length > 2 ? `+${order.items.length - 2}` : order.items.reduce((sum, item) => sum + item.quantity, 0)}</span>
                       </div>
                     </td>
-                    <td className="orders-amount">{currency(orderTotal(order))}</td>
+                    <td className="orders-amount">{currency(getMockOrderTotal(order))}</td>
                     <td><span className={`orders-payment payment-${statusClass(order.paymentStatus)}`}>{order.paymentStatus}</span></td>
                     <td><span className={`orders-status status-${statusClass(order.status)}`}>{order.status}</span></td>
                     <td><button className="orders-view-button" aria-label={`View ${order.id}`} onClick={(event) => { event.stopPropagation(); setSelectedOrderId(order.id); }}><Eye size={18} /></button></td>
@@ -525,9 +358,9 @@ export default function Orders() {
                   <b>{currency(item.price * item.quantity)}</b>
                 </div>
               ))}
-              <div className="orders-total-line"><span>Subtotal</span><strong>{currency(orderTotal(selectedOrder) - selectedOrder.shipping)}</strong></div>
+              <div className="orders-total-line"><span>Subtotal</span><strong>{currency(getMockOrderTotal(selectedOrder) - selectedOrder.shipping)}</strong></div>
               <div className="orders-total-line"><span>Shipping</span><strong>{currency(selectedOrder.shipping)}</strong></div>
-              <div className="orders-total-line grand"><span>Total Amount</span><strong>{currency(orderTotal(selectedOrder))}</strong></div>
+              <div className="orders-total-line grand"><span>Total Amount</span><strong>{currency(getMockOrderTotal(selectedOrder))}</strong></div>
             </div>
             <div className="orders-detail-section orders-edit-section">
               <h3><CircleDollarSign size={16} /> Payment Information</h3>

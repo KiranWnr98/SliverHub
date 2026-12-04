@@ -10,7 +10,6 @@ import {
   CreditCard,
   MapPin,
   Smartphone,
-  Banknote,
   Box,
   Wallet,
   Clock3,
@@ -488,9 +487,7 @@ export default function MyOrders() {
                           <CreditCard size={18} />
 
                         ) : (
-
-                          <Banknote size={18} />
-
+                          <CreditCard size={18} />
                         )}
 
                         Payment Details
@@ -498,9 +495,7 @@ export default function MyOrders() {
                       </h4>
 
                       <p>
-                        {order.paymentMethod === "COD"
-                          ? "Cash on Delivery"
-                          : order.paymentMethod === "Card"
+                        {order.paymentMethod === "Card"
                           ? "Credit / Debit Card"
                           : "UPI Payment"}
                       </p>

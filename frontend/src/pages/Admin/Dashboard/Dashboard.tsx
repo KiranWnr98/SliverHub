@@ -1,9 +1,8 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   ArrowUpRight,
-  ArrowDownRight,
   CheckCircle2,
   X,
 } from 'lucide-react';
@@ -11,9 +10,15 @@ import {
 import { Link } from 'react-router-dom';
 
 import {
-  mockBestSellers,
-  mockOrders,
+  getLatestMockOrders,
+  getMockOrderTotal,
+  getStoredMockOrders,
+  getTopBestSellingProducts,
+  MOCK_ORDERS_STORAGE_KEY,
 } from '../../../data/mockPortal';
+import type { MockOrder } from '../../../data/mockPortal';
+import AdminProductThumbnail from '../../../components/AdminProductThumbnail/AdminProductThumbnail';
+import { useProductCatalog } from '../../../hooks/useProducts';
 
 import '../../../layouts/portal.css';
 import './Dashboard.css';
@@ -32,7 +37,7 @@ const metrics = [
   {
     label: 'Total orders',
     value: '1,284',
-    change: '+12.8% this month',
+    change: 'Demo order records',
     tone: 'blue',
   },
   {
@@ -44,7 +49,7 @@ const metrics = [
   {
     label: 'Revenue',
     value: '₹8,42,650',
-    change: '+9.2% this month',
+    change: 'Paid demo orders only',
     tone: 'green',
   },
 ];
@@ -59,15 +64,17 @@ const currency = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 });
 
+const orderDate = new Intl.DateTimeFormat('en-IN', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
 // =========================================
 // PRODUCT IMAGES
 // =========================================
 
-const productImages = [
-  '/images/royal-silver-necklace.png',
-  '/images/traditional-jhumkas.png',
-  '/images/elegant-silver-ring.png',
-];
+
 
 // =========================================
 // ADMIN LOGIN SUCCESS STORAGE KEY
@@ -77,10 +84,67 @@ const ADMIN_LOGIN_SUCCESS_KEY =
   'silverhub-admin-login-success';
 
 // =========================================
+// DYNAMIC TIME GREETING
+// =========================================
+
+const getTimeGreeting = (): string => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return 'Good Morning';
+  }
+
+  if (hour >= 12 && hour < 17) {
+    return 'Good Afternoon';
+  }
+
+  if (hour >= 17 && hour < 21) {
+    return 'Good Evening';
+  }
+
+  return 'Good Night';
+};
+
+// =========================================
 // ADMIN DASHBOARD
 // =========================================
 
 export default function AdminDashboard() {
+  const [orders, setOrders] = useState<MockOrder[]>(getStoredMockOrders);
+  const { products } = useProductCatalog();
+  const latestOrders = useMemo(() => getLatestMockOrders(orders, 4), [orders]);
+  const paidRevenue = useMemo(
+    () =>
+      orders.reduce((total, order) => {
+        const isPaidOrder =
+          order.paymentStatus === 'Paid' &&
+          order.status !== 'Cancelled' &&
+          order.status !== 'Returned';
+        return isPaidOrder ? total + getMockOrderTotal(order) : total;
+      }, 0),
+    [orders],
+  );
+  const bestSellingProducts = useMemo(
+    () => getTopBestSellingProducts(products),
+    [products],
+  );
+
+  useEffect(() => {
+    const refreshOrders = (event: StorageEvent) => {
+      if (event.key === MOCK_ORDERS_STORAGE_KEY || event.key === null) {
+        setOrders(getStoredMockOrders());
+      }
+    };
+
+    window.addEventListener('storage', refreshOrders);
+    return () => window.removeEventListener('storage', refreshOrders);
+  }, []);
+
+  // DYNAMIC GREETING
+
+  const [greeting, setGreeting] = useState(getTimeGreeting);
+
+  // LOGIN SUCCESS NOTIFICATION
 
   const [showLoginSuccess, setShowLoginSuccess] =
     useState(
@@ -92,6 +156,20 @@ export default function AdminDashboard() {
 
   const [isToastClosing, setIsToastClosing] =
     useState(false);
+
+  // =========================================
+  // AUTOMATIC GREETING UPDATE
+  // =========================================
+
+  useEffect(() => {
+    const greetingTimer = window.setInterval(() => {
+      setGreeting(getTimeGreeting());
+    }, 60 * 1000);
+
+    return () => {
+      window.clearInterval(greetingTimer);
+    };
+  }, []);
 
   // =========================================
   // LOGIN SUCCESS NOTIFICATION TIMER
@@ -204,12 +282,9 @@ export default function AdminDashboard() {
           </span>
 
           <h1>
-            Good morning, Admin
+            {greeting}, Admin
           </h1>
 
-          <p>
-            Here’s what’s happening at SilverHub today.
-          </p>
 
         </div>
 
@@ -237,7 +312,13 @@ export default function AdminDashboard() {
 
               <p>{label}</p>
 
-              <strong>{value}</strong>
+              <strong>
+                {label === 'Total orders'
+                  ? orders.length.toLocaleString()
+                  : label === 'Revenue'
+                    ? currency.format(paidRevenue)
+                    : value}
+              </strong>
 
               <span className="metric-change">
 
@@ -248,7 +329,6 @@ export default function AdminDashboard() {
               </span>
 
             </article>
-
           )
         )}
 
@@ -302,7 +382,7 @@ export default function AdminDashboard() {
 
               <tbody>
 
-                {mockOrders.map((order) => (
+                {latestOrders.map((order) => (
 
                   <tr key={order.id}>
 
@@ -315,11 +395,11 @@ export default function AdminDashboard() {
                     </td>
 
                     <td>
-                      {order.date}
+                      {orderDate.format(new Date(order.date))}
                     </td>
 
                     <td>
-                      {currency.format(order.amount)}
+                      {currency.format(getMockOrderTotal(order))}
                     </td>
 
                     <td>
@@ -335,6 +415,11 @@ export default function AdminDashboard() {
                   </tr>
 
                 ))}
+                {latestOrders.length === 0 && (
+                  <tr>
+                    <td colSpan={5}>No demo orders are available.</td>
+                  </tr>
+                )}
 
               </tbody>
 
@@ -351,29 +436,28 @@ export default function AdminDashboard() {
           <div className="panel-heading">
 
             <div>
-
-              <h2>
-                Best-selling pieces
-              </h2>
-
-              <p>
-                Popular across the collection.
-              </p>
-
+              <h2>Best-selling pieces</h2>
+              <p>DEMO DATA · Illustrative pieces sold, not actual sales records.</p>
             </div>
 
-            <ArrowDownRight size={19} />
+            <Link
+              to="/admin/products#best-selling-products"
+              aria-label="View all products"
+              title="View all products"
+            >
+              <ArrowUpRight size={19} />
+            </Link>
 
           </div>
 
           <div className="bestsellers-list">
 
-            {mockBestSellers.map(
-              (product, index) => (
+            {bestSellingProducts.length > 0 ? (
+              bestSellingProducts.map(({ product, sku, sold }, index) => (
 
                 <div
                   className="bestseller-row premium-bestseller"
-                  key={product.name}
+                  key={product.id}
                 >
 
                   <span className="bestseller-index">
@@ -381,18 +465,8 @@ export default function AdminDashboard() {
                   </span>
 
                   <div className="bestseller-image">
-
-                    <img
-                      src={
-                        productImages[
-                          index % productImages.length
-                        ]
-                      }
-                      alt={product.name}
-                    />
-
+                    <AdminProductThumbnail product={product} />
                   </div>
-
                   <span className="bestseller-details">
 
                     <strong>
@@ -402,22 +476,28 @@ export default function AdminDashboard() {
                     <small>
                       {product.category}
                     </small>
+                    <small>
+                      SKU {sku}
+                    </small>
 
                   </span>
 
                   <span className="bestseller-sold">
 
-                    {product.sold}
+                    {sold.toLocaleString()}
 
                     <small>
-                      sold
+                      demo pieces sold
                     </small>
 
                   </span>
 
                 </div>
-
-              )
+              ))
+            ) : (
+              <p className="bestseller-empty">
+                No eligible catalogue products with demo sales data are available.
+              </p>
             )}
 
           </div>
@@ -425,15 +505,6 @@ export default function AdminDashboard() {
         </section>
 
       </div>
-
-      {/* DASHBOARD DISCLAIMER */}
-
-      <p className="dashboard-disclaimer">
-
-        Dashboard figures are illustrative mock data
-        for this frontend prototype.
-
-      </p>
 
     </div>
   );

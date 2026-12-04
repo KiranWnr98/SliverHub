@@ -3,22 +3,22 @@
   "private": true,
   "workspaces": [
     "frontend",
-    "silverhub-api"
+    "backend"
   ],
   "scripts": {
-    "dev": "concurrently -k -n frontend,api \"npm run dev --workspace frontend\" \"npm run start:dev --workspace silverhub-api\"",
+    "dev": "concurrently -k -n frontend,api \"npm run dev --workspace frontend\" \"npm run dev --workspace backend\"",
     "dev:frontend": "npm run dev --workspace frontend",
-    "dev:api": "npm run start:dev --workspace silverhub-api",
-    "build": "npm run typecheck --workspace frontend && npm run build --workspace frontend && npm run build --workspace silverhub-api",
-    "typecheck": "npm run typecheck --workspace frontend && npm exec --workspace silverhub-api -- tsc --noEmit",
-    "test": "npm run test --workspace silverhub-api && npm run test:e2e --workspace silverhub-api",
-    "lint": "npm run lint --workspace frontend && npm run lint --workspace silverhub-api",
+    "dev:api": "npm run dev --workspace backend",
+    "build": "npm run typecheck && npm run build --workspace frontend && npm run build --workspace backend",
+    "typecheck": "npm run typecheck --workspace frontend && npm run typecheck --workspace backend",
+    "test": "npm run test --workspace backend",
+    "lint": "npm run lint --workspace frontend && npm exec -- oxlint backend/src backend/test",
     "install:all": "npm install"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
   },
-  "allowScripts": {
-    "bcrypt@6.0.0": true
+  "dependencies": {
+    "react-icons": "^5.7.0"
   }
 }

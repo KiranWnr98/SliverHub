@@ -135,32 +135,68 @@ export default function SilverRateWidget({
         expanded ? "is-expanded" : "is-collapsed"
       }`}
     >
-      {/* COMPACT LIVE RATE BAR */}
-      <button
-        type="button"
-        className="silver-compact-trigger"
-        onClick={() => setExpanded((previous) => !previous)}
-        aria-expanded={expanded}
-        aria-controls="silver-calculator-panel"
-      >
-        <span className="silver-compact-icon">⌁</span>
+{/* COMPACT LIVE RATE BAR */}
 
-        <span className="silver-compact-info">
-          <small>LIVE SILVER RATE</small>
+<button
+  type="button"
+  className="silver-compact-trigger"
+  onClick={() => setExpanded((previous) => !previous)}
+  aria-expanded={expanded}
+  aria-controls="silver-calculator-panel"
+>
+  {/* LIVE SILVER RATE */}
 
-          <strong>
-            {price !== null
-              ? `${money(perGram)} / g`
-              : "Rate unavailable"}
-          </strong>
-        </span>
+  <span className="silver-compact-info">
+    <small>LIVE SILVER RATE</small>
 
-        <span className="silver-compact-graph">▁▃▅▇</span>
+    <strong>
+      {price !== null
+        ? `${money(perGram)} / g`
+        : "Rate unavailable"}
+    </strong>
+  </span>
 
-        <span className="silver-compact-arrow">
-          {expanded ? "⌃" : "⌄"}
-        </span>
-      </button>
+  {/* EXISTING GRAPH */}
+
+  <span className="silver-compact-graph">
+    ▁▃▅▇
+  </span>
+
+  {/* PREMIUM DIAMOND DROPDOWN */}
+
+  <span
+    className={`silver-compact-arrow silver-diamond-arrow ${
+      expanded ? "is-open" : ""
+    }`}
+    aria-hidden="true"
+  >
+    <svg
+      viewBox="0 0 40 40"
+      className="silver-diamond-svg"
+      fill="none"
+    >
+      {/* GOLDEN DIAMOND BORDER */}
+
+      <path
+        className="silver-diamond-border"
+        d="M20 3 L37 20 L20 37 L3 20 Z"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+
+      {/* DROPDOWN CHEVRON */}
+
+      <path
+        className="silver-diamond-chevron"
+        d="M14 17 L20 23 L26 17"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+</button>
 
       {/* EXPANDABLE CALCULATOR */}
       {expanded && (

@@ -28,14 +28,18 @@ function getCategory(name: string): string {
 
 function normalizePayment(method: string) {
 
+  if (/^(?:cod|cash[\s_-]+on[\s_-]+delivery)$/i.test(method.trim()))
+    return 'UPI';
+
   if (/upi/i.test(method)) return 'UPI';
 
   if (/card/i.test(method)) return 'Card';
 
-  if (/cod|cash on delivery/i.test(method))
-    return 'COD';
-
   return method || 'Unknown';
+}
+
+function normalizePaymentStatus(status: string) {
+  return /^cod$/i.test(status.trim()) ? 'Pending' : status;
 }
 
 type ImportedItem = {
@@ -110,7 +114,7 @@ function createReportRow(
       item.paymentMethod
     ),
 
-    paymentStatus: item.paymentStatus,
+    paymentStatus: normalizePaymentStatus(item.paymentStatus),
 
     status: item.status,
 
@@ -292,20 +296,41 @@ export async function importReportFile(
 ========================================= */
 
 export function getImportedRows(): ReportRow[] {
+  let saved: unknown;
 
   try {
-
-    const saved = JSON.parse(
+    saved = JSON.parse(
       localStorage.getItem(STORAGE_KEY) || '[]'
     );
-
-    return Array.isArray(saved) ? saved : [];
-
-  } catch {
-
+  } catch (error) {
+    console.error('Unable to read imported report data.', error);
     return [];
-
   }
+
+  if (!Array.isArray(saved)) return [];
+
+  let migrated = false;
+  const rows = (saved as ReportRow[]).map((row) => {
+    const paymentMethod = normalizePayment(row.paymentMethod);
+    const paymentStatus = normalizePaymentStatus(row.paymentStatus);
+    if (
+      paymentMethod !== row.paymentMethod ||
+      paymentStatus !== row.paymentStatus
+    ) {
+      migrated = true;
+    }
+    return { ...row, paymentMethod, paymentStatus };
+  });
+
+  if (migrated) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+    } catch (error) {
+      console.error('Unable to migrate saved imported report data.', error);
+    }
+  }
+
+  return rows;
 }
 
 /* =========================================

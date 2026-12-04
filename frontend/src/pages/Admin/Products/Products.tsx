@@ -27,10 +27,12 @@ import {
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent, FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 
+import AdminProductThumbnail from '../../../components/AdminProductThumbnail/AdminProductThumbnail';
+import { getTopBestSellingProducts } from '../../../data/mockPortal';
 import { useProductCatalog } from '../../../hooks/useProducts';
-import { useProductImage, useProductMediaUrl } from '../../../hooks/useProductMedia';
-import { categories } from '../../../data/categories';
+import { useProductMediaUrl } from '../../../hooks/useProductMedia';
 import type { Product, ProductMediaKind, ProductMediaReference } from '../../../types';
 import type {
   NewProductInput,
@@ -339,33 +341,6 @@ function downloadProductsCsv(products: Product[]): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-function ProductThumbnail({ product }: { product: Product }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = useProductImage(product.image);
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [product.image]);
-
-  if (imageFailed || !imageUrl) {
-    return (
-      <div className="admin-product-thumb admin-product-thumb-fallback" role="img" aria-label={`${product.name} image unavailable`}>
-        {product.name.slice(0, 2).toUpperCase()}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      className="admin-product-thumb"
-      src={imageUrl}
-      alt={product.name}
-      loading="lazy"
-      onError={() => setImageFailed(true)}
-    />
-  );
-}
-
 function ProductMediaCard({
   media,
   isPrimary,
@@ -560,8 +535,10 @@ function ProductMediaCard({
 }
 
 export default function Products() {
+  const location = useLocation();
   const {
     products,
+    categories,
     storageError,
     addProduct,
     importProducts,
@@ -648,8 +625,24 @@ export default function Products() {
     [],
   );
 
+  useEffect(() => {
+    if (location.hash !== '#best-selling-products') return;
+
+    const scrollFrame = window.requestAnimationFrame(() => {
+      document
+        .getElementById('best-selling-products')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(scrollFrame);
+  }, [location.hash]);
+
   const activeProducts = useMemo(
     () => products.filter((product) => !product.isDeleted),
+    [products],
+  );
+  const bestSellingProducts = useMemo(
+    () => getTopBestSellingProducts(products),
     [products],
   );
   const assignableProducts = useMemo(
@@ -667,8 +660,16 @@ export default function Products() {
   );
 
   const categoriesForProducts = useMemo(
-    () => Array.from(new Set([...categories.map((category) => category.name), ...activeProducts.map((product) => product.category)])),
-    [activeProducts],
+    () =>
+      Array.from(
+        new Set([
+          ...categories
+            .filter((category) => category.isDeleted !== true)
+            .map((category) => category.name),
+          ...activeProducts.map((product) => product.category),
+        ]),
+      ),
+    [categories, activeProducts],
   );
 
   const counts = useMemo(() => {
@@ -1679,6 +1680,52 @@ export default function Products() {
         </div>
       </header>
 
+      <section
+        id="best-selling-products"
+        className="best-selling-products"
+        aria-labelledby="best-selling-products-title"
+      >
+        <div className="best-selling-heading">
+          <div>
+            <span className="best-selling-eyebrow">CUSTOMER FAVOURITES</span>
+            <h2 id="best-selling-products-title">Best-selling Pieces</h2>
+            <p>Top performers from your existing product catalogue.</p>
+          </div>
+          <span className="best-selling-demo-badge">DEMO DATA</span>
+        </div>
+
+        {bestSellingProducts.length > 0 ? (
+          <div className="best-selling-grid">
+            {bestSellingProducts.map(({ product, sku, sold }, index) => (
+              <article className="best-selling-card" key={product.id}>
+                <span className="best-selling-rank">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="best-selling-image">
+                  <AdminProductThumbnail product={product} />
+                </div>
+                <div className="best-selling-details">
+                  <span className="best-selling-category">{product.category}</span>
+                  <h3 title={product.name}>{product.name}</h3>
+                  <span className="best-selling-sku">SKU {sku}</span>
+                  <div className="best-selling-card-footer">
+                    <strong className="best-selling-units">
+                      {sold.toLocaleString()} <span>pieces sold</span>
+                    </strong>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="best-selling-empty">
+            No catalogue products have demo sales figures yet. Add products to
+            your catalogue to see them featured here.
+          </p>
+        )}
+
+      </section>
+
       {storageError && <p className="products-alert" role="alert">{storageError}</p>}
       {pageError && <p className="products-alert" role="alert">{pageError}</p>}
       {successMessage && <p className="products-success" role="status">{successMessage}</p>}
@@ -1870,7 +1917,7 @@ export default function Products() {
                           aria-label={`Preview image for ${product.name}, SKU ${productSku(product)}`}
                           onClick={() => setPreviewProduct(product)}
                         >
-                          <ProductThumbnail product={product} />
+                          <AdminProductThumbnail product={product} />
                         </button>
                         <div>
                           <strong>{product.name}</strong>
@@ -1942,7 +1989,7 @@ export default function Products() {
                     aria-label={`Preview image for ${product.name}, SKU ${productSku(product)}`}
                     onClick={() => setPreviewProduct(product)}
                   >
-                    <ProductThumbnail product={product} />
+                    <AdminProductThumbnail product={product} />
                   </button>
                   <label className="products-grid-select">
                     <input
@@ -2070,7 +2117,7 @@ export default function Products() {
             {recentlyDeleted.map((product) => (
               <article className="products-trash-card" key={product.id}>
                 <div className="products-trash-image">
-                  <ProductThumbnail product={product} />
+                  <AdminProductThumbnail product={product} />
                 </div>
                 <div className="products-trash-card-body">
                   <h3>{product.name}</h3>
@@ -2960,7 +3007,7 @@ export default function Products() {
               </button>
             </header>
             <div className="products-image-preview-large">
-              <ProductThumbnail product={previewProduct} />
+              <AdminProductThumbnail product={previewProduct} />
             </div>
           </section>
         </div>

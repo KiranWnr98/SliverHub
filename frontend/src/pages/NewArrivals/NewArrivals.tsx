@@ -1,5 +1,6 @@
-
 import { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+
 import {
   Layers,
   Gem,
@@ -20,9 +21,16 @@ import './NewArrivals.css';
 export default function NewArrivals() {
   const { newArrivals } = useProducts();
 
-  const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const reduceMotion = useReducedMotion();
+
+  const [selectedCategory, setSelectedCategory] =
+    useState('All Categories');
+
   const [searchTerm, setSearchTerm] = useState('');
+
   const [sortBy, setSortBy] = useState('recommended');
+
+  const [animationKey, setAnimationKey] = useState(0);
 
   const categoryIcons: Record<string, React.ElementType> = {
     Anklets: Footprints,
@@ -31,6 +39,20 @@ export default function NewArrivals() {
     Necklaces: Link2,
     Rings: Circle,
   };
+
+  /* =========================================
+     CATEGORY CHANGE ANIMATION
+  ========================================= */
+
+  const handleCategoryChange = (categoryName: string) => {
+    setSelectedCategory(categoryName);
+    setSearchTerm('');
+    setAnimationKey((previous) => previous + 1);
+  };
+
+  /* =========================================
+     FILTER AND SORT PRODUCTS
+  ========================================= */
 
   const filteredProducts = useMemo(() => {
     let result = [...newArrivals];
@@ -54,15 +76,25 @@ export default function NewArrivals() {
     }
 
     if (sortBy === 'price-low') {
-      result.sort((a, b) => Number(a.price) - Number(b.price));
+      result.sort(
+        (a, b) => Number(a.price) - Number(b.price),
+      );
     } else if (sortBy === 'price-high') {
-      result.sort((a, b) => Number(b.price) - Number(a.price));
+      result.sort(
+        (a, b) => Number(b.price) - Number(a.price),
+      );
     } else if (sortBy === 'name') {
-      result.sort((a, b) => a.name.localeCompare(b.name));
+      result.sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
     }
 
     return result;
   }, [newArrivals, selectedCategory, searchTerm, sortBy]);
+
+  /* =========================================
+     CATEGORY PRODUCT COUNT
+  ========================================= */
 
   const getCategoryCount = (categoryName: string) => {
     if (categoryName === 'All Categories') {
@@ -78,7 +110,9 @@ export default function NewArrivals() {
 
   return (
     <main className="new-arrivals-section">
+
       {/* PAGE HEADING */}
+
       <section className="new-arrivals-heading">
         <h1>New Arrivals</h1>
 
@@ -87,14 +121,14 @@ export default function NewArrivals() {
           <Gem size={18} />
           <span />
         </div>
-
-        
       </section>
 
       {/* PRODUCTS AREA */}
+
       <section className="new-arrivals-layout">
 
         {/* CATEGORY SIDEBAR */}
+
         <aside className="new-arrivals-sidebar">
           <div className="new-arrivals-sidebar-heading">
             <Layers size={20} />
@@ -102,12 +136,17 @@ export default function NewArrivals() {
           </div>
 
           <div className="new-arrivals-category-list">
+
             <button
               type="button"
               className={`new-arrivals-category-item ${
-                selectedCategory === 'All Categories' ? 'active' : ''
+                selectedCategory === 'All Categories'
+                  ? 'active'
+                  : ''
               }`}
-              onClick={() => setSelectedCategory('All Categories')}
+              onClick={() =>
+                handleCategoryChange('All Categories')
+              }
             >
               <Layers size={18} />
               <span>All Categories</span>
@@ -123,13 +162,21 @@ export default function NewArrivals() {
                   type="button"
                   key={category.id}
                   className={`new-arrivals-category-item ${
-                    selectedCategory === category.name ? 'active' : ''
+                    selectedCategory === category.name
+                      ? 'active'
+                      : ''
                   }`}
-                  onClick={() => setSelectedCategory(category.name)}
+                  onClick={() =>
+                    handleCategoryChange(category.name)
+                  }
                 >
                   <Icon size={18} />
+
                   <span>{category.name}</span>
-                  <strong>{getCategoryCount(category.name)}</strong>
+
+                  <strong>
+                    {getCategoryCount(category.name)}
+                  </strong>
                 </button>
               );
             })}
@@ -137,16 +184,25 @@ export default function NewArrivals() {
         </aside>
 
         {/* PRODUCTS CONTENT */}
+
         <div className="new-arrivals-content">
 
           {/* TOOLBAR */}
+
           <div className="new-arrivals-toolbar">
+
             <p className="new-arrivals-count">
-              Showing <strong>{filteredProducts.length}</strong> of{' '}
-              <strong>{newArrivals.length}</strong> products
+              Showing{' '}
+              <strong>{filteredProducts.length}</strong>
+              {' '}of{' '}
+              <strong>{newArrivals.length}</strong>
+              {' '}products
             </p>
 
             <div className="new-arrivals-controls">
+
+              {/* SEARCH */}
+
               <div className="new-arrivals-search">
                 <Search size={18} />
 
@@ -154,10 +210,14 @@ export default function NewArrivals() {
                   type="search"
                   placeholder="Search products by name or category..."
                   value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
+                  onChange={(event) =>
+                    setSearchTerm(event.target.value)
+                  }
                   aria-label="Search new arrivals"
                 />
               </div>
+
+              {/* SORT */}
 
               <label className="new-arrivals-sort">
                 <span>Sort by:</span>
@@ -165,29 +225,49 @@ export default function NewArrivals() {
                 <div className="new-arrivals-select">
                   <select
                     value={sortBy}
-                    onChange={(event) => setSortBy(event.target.value)}
+                    onChange={(event) =>
+                      setSortBy(event.target.value)
+                    }
                     aria-label="Sort new arrivals"
                   >
-                    <option value="recommended">Recommended</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                    <option value="name">Name: A to Z</option>
+                    <option value="recommended">
+                      Recommended
+                    </option>
+
+                    <option value="price-low">
+                      Price: Low to High
+                    </option>
+
+                    <option value="price-high">
+                      Price: High to Low
+                    </option>
+
+                    <option value="name">
+                      Name: A to Z
+                    </option>
                   </select>
 
                   <ChevronDown size={16} />
                 </div>
               </label>
+
             </div>
           </div>
 
           {/* MOBILE CATEGORY FILTER */}
+
           <div className="new-arrivals-mobile-categories">
+
             <button
               type="button"
               className={
-                selectedCategory === 'All Categories' ? 'active' : ''
+                selectedCategory === 'All Categories'
+                  ? 'active'
+                  : ''
               }
-              onClick={() => setSelectedCategory('All Categories')}
+              onClick={() =>
+                handleCategoryChange('All Categories')
+              }
             >
               All
             </button>
@@ -197,45 +277,93 @@ export default function NewArrivals() {
                 type="button"
                 key={category.id}
                 className={
-                  selectedCategory === category.name ? 'active' : ''
+                  selectedCategory === category.name
+                    ? 'active'
+                    : ''
                 }
-                onClick={() => setSelectedCategory(category.name)}
+                onClick={() =>
+                  handleCategoryChange(category.name)
+                }
               >
                 {category.name}
               </button>
             ))}
+
           </div>
 
-          {/* PRODUCT GRID */}
+          {/* ANIMATED PRODUCT GRID */}
+
           {filteredProducts.length > 0 ? (
-            <div className="new-arrivals-product-grid">
-              {filteredProducts.map((product) => (
-                <ProductCard
+
+            <div
+              key={`${selectedCategory}-${animationKey}`}
+              className="new-arrivals-product-grid"
+            >
+
+              {filteredProducts.map((product, index) => (
+
+                <motion.div
                   key={product.id}
-                  product={product}
-                />
+                  className="new-arrivals-spring-product"
+
+                  initial={
+                    reduceMotion
+                      ? false
+                      : {
+                          opacity: 0,
+                          y: 100,
+                        }
+                  }
+
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+
+                  transition={{
+                    type: 'spring',
+                    stiffness: 110,
+                    damping: 19,
+                    mass: 0.8,
+                    delay: reduceMotion
+                      ? 0
+                      : Math.min(index, 10) * 0.12,
+                  }}
+                >
+
+                  <ProductCard product={product} />
+
+                </motion.div>
+
               ))}
+
             </div>
+
           ) : (
+
             <div className="new-arrivals-empty">
               <Gem size={35} />
+
               <h3>No new arrivals found</h3>
+
               <p>
-                Try another category or search for a different product.
+                Try another category or search for a
+                different product.
               </p>
 
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategory('All Categories');
-                  setSearchTerm('');
+                  handleCategoryChange('All Categories');
                   setSortBy('recommended');
                 }}
               >
                 Clear Filters
               </button>
             </div>
+
           )}
+
         </div>
       </section>
     </main>

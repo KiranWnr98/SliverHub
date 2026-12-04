@@ -10,7 +10,6 @@ import {
   BriefcaseBusiness,
   Smartphone,
   CreditCard,
-  Banknote,
   ShieldCheck,
   Lock,
   CheckCircle2,
@@ -58,7 +57,7 @@ type Address = {
   isDefault: boolean;
 };
 
-type PaymentMethod = 'UPI' | 'Card' | 'COD';
+type PaymentMethod = 'UPI' | 'Card';
 
 /* =========================================
    CUSTOMER ADDRESS STORAGE
@@ -318,38 +317,12 @@ export default function Checkout() {
 
   const deliveryCharge = 0;
 
-  const baseTotal = subtotal + deliveryCharge;
-
-  const configuredCodCharge = Math.max(
-    0,
-    Number(paymentSettings.codCharges) || 0
-  );
-
-  const maximumCodAmount = Math.max(
-    0,
-    Number(paymentSettings.maximumCodAmount) || 0
-  );
-
   const minimumOrderAmount = Math.max(
     0,
     Number(paymentSettings.minimumOrderAmount) || 0
   );
 
-  /* COD AVAILABILITY */
-
-  const codAvailable =
-    paymentSettings.codEnabled &&
-    baseTotal + configuredCodCharge <= maximumCodAmount;
-
-  /* COD ADDITIONAL CHARGES */
-
-  const codCharge =
-    paymentMethod === 'COD' && codAvailable
-      ? configuredCodCharge
-      : 0;
-
-  const totalAmount =
-    baseTotal + codCharge;
+  const totalAmount = subtotal + deliveryCharge;
 
   const totalItems = checkoutItems.reduce(
     (total, item) => total + item.quantity,
@@ -380,29 +353,6 @@ export default function Checkout() {
       available: true,
     },
 
-    {
-      id: 'COD' as const,
-      title: 'Cash on Delivery',
-
-      description: !codAvailable
-
-        ? `Available for orders up to ${formatPrice(
-            maximumCodAmount
-          )}, including COD charges`
-
-        : configuredCodCharge > 0
-
-          ? `Pay on delivery · ${formatPrice(
-              configuredCodCharge
-            )} additional charge`
-
-          : 'Pay when your order arrives',
-
-      icon: Banknote,
-      enabled: paymentSettings.codEnabled,
-      available: codAvailable,
-    },
-
   ].filter((method) => method.enabled);
 
   const hasAvailablePayment =
@@ -416,15 +366,9 @@ export default function Checkout() {
 
     if (!paymentMethod) return;
 
-    const stillAvailable =
-
-      paymentMethod === 'UPI'
-        ? paymentSettings.upiEnabled
-
-        : paymentMethod === 'Card'
-          ? paymentSettings.cardEnabled
-
-          : codAvailable;
+    const stillAvailable = paymentMethod === 'UPI'
+      ? paymentSettings.upiEnabled
+      : paymentSettings.cardEnabled;
 
     if (!stillAvailable) {
 
@@ -440,7 +384,6 @@ export default function Checkout() {
     paymentMethod,
     paymentSettings.upiEnabled,
     paymentSettings.cardEnabled,
-    codAvailable,
   ]);
 
   /* =========================================
@@ -487,16 +430,6 @@ export default function Checkout() {
       Number(latestSettings.minimumOrderAmount) || 0
     );
 
-    const latestCodCharge = Math.max(
-      0,
-      Number(latestSettings.codCharges) || 0
-    );
-
-    const latestMaximumCod = Math.max(
-      0,
-      Number(latestSettings.maximumCodAmount) || 0
-    );
-
     if (subtotal < latestMinimum) {
 
       setError(
@@ -537,54 +470,6 @@ export default function Checkout() {
 
       setError(
         'Card payment is currently unavailable.'
-      );
-
-      return;
-
-    }
-
-    /* COD VALIDATION */
-
-    if (paymentMethod === 'COD') {
-
-      if (!latestSettings.codEnabled) {
-
-        setPaymentMethod(null);
-
-        setError(
-          'Cash on Delivery is currently unavailable.'
-        );
-
-        return;
-
-      }
-
-      if (
-        baseTotal + latestCodCharge >
-        latestMaximumCod
-      ) {
-
-        setPaymentMethod(null);
-
-        setError(
-          `Cash on Delivery is available only for orders up to ${formatPrice(
-            latestMaximumCod
-          )}, including COD charges.`
-        );
-
-        return;
-
-      }
-
-      /*
-        Connect COD order submission here.
-
-        Actual order creation is not connected
-        in the supplied Checkout.tsx.
-      */
-
-      setError(
-        'Cash on Delivery is available, but order submission is not connected yet.'
       );
 
       return;
@@ -1102,22 +987,8 @@ export default function Checkout() {
             {/* SECURITY NOTE */}
 
             <div className="checkout-security-note">
-
-              {paymentMethod === 'COD' ? (
-
-                <Banknote size={16} />
-
-              ) : (
-
-                <Lock size={16} />
-
-              )}
-
-              {paymentMethod === 'COD'
-
-                ? 'Pay for your jewellery when your order is delivered.'
-
-                : 'Online payment details will be handled by the payment provider after integration.'}
+              <Lock size={16} />
+              Online payment details will be handled by the payment provider after integration.
 
             </div>
 
@@ -1248,33 +1119,6 @@ export default function Checkout() {
 
           </div>
 
-          {/* COD CHARGES */}
-
-          {paymentMethod === 'COD' &&
-            codAvailable && (
-
-            <motion.div
-              className="checkout-summary-row"
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-
-              <span>Cash on Delivery Charges</span>
-
-              <strong>
-
-                {codCharge === 0
-
-                  ? 'FREE'
-
-                  : formatPrice(codCharge)}
-
-              </strong>
-
-            </motion.div>
-
-          )}
-
           <div className="checkout-summary-divider" />
 
           {/* TOTAL AMOUNT */}
@@ -1335,11 +1179,7 @@ export default function Checkout() {
 
             <div className="checkout-summary-payment">
 
-              {paymentMethod === 'COD' ? (
-
-                <Banknote size={20} />
-
-              ) : paymentMethod === 'UPI' ? (
+              {paymentMethod === 'UPI' ? (
 
                 <Smartphone size={20} />
 
@@ -1354,17 +1194,7 @@ export default function Checkout() {
                 <small>Selected Payment Method</small>
 
                 <strong>
-
-                  {paymentMethod === 'COD'
-
-                    ? 'Cash on Delivery'
-
-                    : paymentMethod === 'UPI'
-
-                      ? 'UPI Payment'
-
-                      : 'Credit / Debit Card'}
-
+                  {paymentMethod === 'UPI' ? 'UPI Payment' : 'Credit / Debit Card'}
                 </strong>
 
               </div>
@@ -1404,31 +1234,10 @@ export default function Checkout() {
             }
           >
 
-            {paymentMethod === 'COD' ? (
-
-              <>
-
-                <ShoppingBag size={19} />
-
-                Place Order
-
-              </>
-
-            ) : (
-
-              <>
-
-                <Lock size={18} />
-
-                {paymentMethod
-
-                  ? `Pay ${formatPrice(totalAmount)}`
-
-                  : 'Proceed to Pay'}
-
-              </>
-
-            )}
+            <Lock size={18} />
+            {paymentMethod
+              ? `Pay ${formatPrice(totalAmount)}`
+              : 'Proceed to Pay'}
 
           </motion.button>
 

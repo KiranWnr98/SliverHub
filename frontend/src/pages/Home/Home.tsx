@@ -6,6 +6,7 @@ import Benefits from '../../components/Benefits/Benefits';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import PromoBanner from '../../components/PromoBanner/PromoBanner';
 import Newsletter from '../../components/Newsletter/Newsletter';
+import CategoryImage from '../../components/CategoryImage/CategoryImage';
 
 import { ProductContext } from '../../context/ProductContextValue';
 import { useSilverRate } from '../../hooks/useSilverRate';
@@ -100,10 +101,9 @@ export default function Home() {
                   aria-label={`Explore ${category.name}`}
                 >
                   <div className="featured-category-image">
-                    <img
-                      src={category.image}
+                    <CategoryImage
+                      image={category.image}
                       alt={category.name}
-                      loading="lazy"
                     />
 
                     <span className="featured-category-badge">

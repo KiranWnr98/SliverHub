@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
+
 import {
   Link,
   useNavigate,
-  useLocation,
 } from 'react-router-dom';
 
 import {
@@ -21,51 +21,88 @@ import Navbar from '../../../components/Navbar/Navbar';
 import './signup.css';
 
 export default function CustomerSignup() {
+
   const [message, setMessage] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+
+  const [showPassword, setShowPassword] =
+    useState(false);
 
   const navigate = useNavigate();
-  const location = useLocation();
 
-  // Preserve the page the customer came from
-  const routeState = location.state as {
-    from?: string;
-  } | null;
+  // =========================================
+  // HANDLE SIGNUP
+  // =========================================
 
-  const from =
-    typeof routeState?.from === 'string' &&
-    routeState.from.startsWith('/') &&
-    !routeState.from.startsWith('//')
-      ? routeState.from
-      : '/account';
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
+    setMessage('');
 
-    const name = String(formData.get('name') ?? '').trim();
+    const formData = new FormData(
+      event.currentTarget
+    );
 
-    const email = String(formData.get('email') ?? '')
+    const name = String(
+      formData.get('name') ?? ''
+    ).trim();
+
+    const email = String(
+      formData.get('email') ?? ''
+    )
       .trim()
       .toLowerCase();
 
-    const password = String(formData.get('password') ?? '');
+    const password = String(
+      formData.get('password') ?? ''
+    );
 
-    // Basic form validation
+    // =========================================
+    // FORM VALIDATION
+    // =========================================
+
     if (!name || !email) {
-      setMessage('Please enter your name and email.');
+
+      setMessage(
+        'Please enter your name and email.'
+      );
+
       return;
     }
 
     if (password.length < 6) {
-      setMessage('Password must contain at least 6 characters.');
+
+      setMessage(
+        'Password must contain at least 6 characters.'
+      );
+
       return;
     }
 
     try {
-      // Frontend demo customer session
-      // Never store the password
+
+      // =====================================
+      // CLEAR PREVIOUS ADMIN SESSION
+      // =====================================
+
+      sessionStorage.removeItem(
+        'silverhub-user'
+      );
+
+      sessionStorage.removeItem(
+        'silverhub-admin-login-success'
+      );
+
+      sessionStorage.removeItem(
+        'silverhub-admin-logout-success'
+      );
+
+      // =====================================
+      // CREATE CUSTOMER DEMO SESSION
+      // =====================================
+
       sessionStorage.setItem(
         'silverhub-demo-customer',
         JSON.stringify({
@@ -74,35 +111,59 @@ export default function CustomerSignup() {
         })
       );
 
-      localStorage.setItem('isLoggedIn', 'true');
+      // =====================================
+      // AUTOMATIC CUSTOMER LOGIN
+      // =====================================
+
+      localStorage.setItem(
+        'isLoggedIn',
+        'true'
+      );
+
+      // =====================================
+      // LOGIN SUCCESS NOTIFICATION
+      // =====================================
 
       sessionStorage.setItem(
         'silverhub-login-success',
         'true'
       );
 
-      // Notify wishlist/cart listeners of login
+      // =====================================
+      // NOTIFY ALL COMPONENTS
+      // =====================================
+
       window.dispatchEvent(
         new Event('silverhub-auth-changed')
       );
 
-      // Return to the previous page
-      navigate(from, { replace: true });
+      // =====================================
+      // REDIRECT DIRECTLY TO HOME PAGE
+      // =====================================
+
+      navigate('/', {
+        replace: true,
+      });
 
     } catch {
+
       setMessage(
         'Unable to create your demo session. Please try again.'
       );
+
     }
   }
 
   return (
+
     <div className="customer-signup-page">
 
       {/* ANNOUNCEMENT BAR */}
+
       <AnnouncementBar />
 
       {/* NAVBAR */}
+
       <Navbar />
 
       <main className="customer-signup-main">
@@ -110,6 +171,7 @@ export default function CustomerSignup() {
         <section className="customer-signup-card">
 
           {/* LEFT JEWELLERY IMAGE */}
+
           <div className="signup-visual">
 
             <div className="signup-visual-content">
@@ -134,6 +196,7 @@ export default function CustomerSignup() {
           </div>
 
           {/* RIGHT SIGNUP FORM */}
+
           <div className="signup-form-panel">
 
             <div className="signup-form-content">
@@ -150,30 +213,39 @@ export default function CustomerSignup() {
               </p>
 
               {/* SIGNUP NOTICE */}
+
               <div className="signup-demo-notice">
 
                 <ShieldCheck size={23} />
 
                 <div>
-                  <strong>Frontend demo account</strong>
+
+                  <strong>
+                    Frontend demo account
+                  </strong>
 
                   <p>
                     No backend account or production
                     authentication is created.
                   </p>
+
                 </div>
 
               </div>
 
               {/* SIGNUP FORM */}
+
               <form
                 onSubmit={handleSubmit}
                 className="customer-signup-form"
               >
 
                 <label htmlFor="signup-name">
+
                   <User size={17} />
+
                   Your name
+
                 </label>
 
                 <input
@@ -186,8 +258,11 @@ export default function CustomerSignup() {
                 />
 
                 <label htmlFor="signup-email">
+
                   <Mail size={17} />
+
                   Email address
+
                 </label>
 
                 <input
@@ -200,8 +275,11 @@ export default function CustomerSignup() {
                 />
 
                 <label htmlFor="signup-password">
+
                   <Lock size={17} />
+
                   Create a password
+
                 </label>
 
                 <div className="signup-password-wrapper">
@@ -209,7 +287,11 @@ export default function CustomerSignup() {
                   <input
                     id="signup-password"
                     name="password"
-                    type={showPassword ? 'text' : 'password'}
+                    type={
+                      showPassword
+                        ? 'text'
+                        : 'password'
+                    }
                     placeholder="At least 6 characters"
                     autoComplete="new-password"
                     minLength={6}
@@ -225,40 +307,58 @@ export default function CustomerSignup() {
                         : 'Show password'
                     }
                     onClick={() =>
-                      setShowPassword(!showPassword)
+                      setShowPassword(
+                        (previous) => !previous
+                      )
                     }
                   >
+
                     {showPassword ? (
+
                       <EyeOff size={19} />
+
                     ) : (
+
                       <Eye size={19} />
+
                     )}
+
                   </button>
 
                 </div>
 
                 {/* SUBMIT BUTTON */}
+
                 <button
                   className="customer-signup-button"
                   type="submit"
                 >
+
                   Create demo account
+
                   <ArrowRight size={19} />
+
                 </button>
 
               </form>
 
               {/* ERROR MESSAGE */}
+
               {message && (
+
                 <p
                   className="signup-feedback"
                   role="status"
                 >
+
                   {message}
+
                 </p>
+
               )}
 
               {/* LOGIN LINK */}
+
               <div className="signup-login-link">
 
                 <span>
@@ -267,9 +367,11 @@ export default function CustomerSignup() {
 
                 <Link
                   to="/login"
-                  state={{ from }}
+                  state={{ from: '/' }}
                 >
+
                   Sign in
+
                 </Link>
 
               </div>

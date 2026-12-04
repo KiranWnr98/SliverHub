@@ -52,7 +52,7 @@ The following items were requested as migration targets, but no corresponding Ex
 - Express starts from `backend/server.js`, loads `backend/.env`, and listens on `PORT` (default `5000`).
 - PostgreSQL uses the `pg` connection pool in `backend/src/config/database.js`; it accepts `DATABASE_URL` or `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. The pool is checked by the health endpoint. No feature SQL or transaction code exists.
 - Express middleware includes Helmet, configured CORS, JSON parsing, and a per-process API rate limit of 100 requests per 15 minutes. Its error handler avoids returning exception details outside the health response in non-production.
-- `backend/.env.example` lists `JWT_SECRET` and `METALCHARTS_API_KEY`. `JWT_SECRET` and the Express-only auth libraries were unused by the inspected routes. The existing `backend/.env` was preserved locally for transfer to `silverhub-api/.env`; its values were not inspected or included here.
+- `backend/.env.example` lists the backend configuration variables. The existing `backend/.env` is preserved locally; its values were not inspected or included here.
 - At inspection time, NestJS was an unmodified starter with only `GET /` returning `Hello World!`. The starter route has been removed and the API now has configuration, database, health, and silver-rate modules with global validation, CORS, Helmet, and rate limiting. No authentication module was added because the Express source had no auth endpoint or middleware to migrate.
 - No PostgreSQL schema was verified. Do not create or alter tables or claim database-backed feature migrations until the project schema/design or a read-only database connection is provided and inspected.
 
@@ -72,3 +72,9 @@ The following items were requested as migration targets, but no corresponding Ex
 The old Express and nested Next.js project folders were removed after verification. Their 26 source, configuration, and asset files are backed up in `../SilverHub-legacy-backend-backup-20261201.zip`; generated `node_modules`, `.next`, and `dist` output was excluded. The existing Express `.env` was copied to `silverhub-api/.env` without exposing its values. The React frontend, `silverhub.dbml`, Netlify configuration/functions, and existing root environment configuration were preserved.
 
 The database design file is preserved, but the live database schema/data and external MetalCharts integration could not be verified because no live connection/provider check was available. The migrated API behavior was verified with mocked unit/e2e tests; no database migrations or commerce routes were added.
+
+## Final backend layout
+
+The final application workspaces are `frontend/` and `backend/`. The Express backend retains the four existing GET contracts (`/api/health`, `/api/silver-rate`, `/api/silver-rate/retail`, and `/api/silver-history`); their response shapes and paths are documented in `backend/README.md`. The previous NestJS application was removed after the frontend and Express builds and typechecks passed.
+
+The live React source continues to call the existing Netlify silver-rate/history functions directly; `frontend/src/services/api.ts` has no call sites. The functions and frontend source were not changed for this cleanup. The local API comparison previously matched status codes and JSON bodies for all four routes, including a successful `SELECT 1` health check. No schema changes or commerce endpoints were added.

@@ -162,14 +162,14 @@ export default function ProductCard({
   };
 
   return (
-    <motion.article
-      className="product-card"
-      layout
-      whileHover={{
-        y: -7,
-        transition: { duration: 0.25 },
-      }}
-    >
+<motion.article
+  className="product-card"
+  layout={location.pathname !== '/shop'}
+  whileHover={{
+    y: -7,
+    transition: { duration: 0.25 },
+  }}
+>
 
       {/* PRODUCT IMAGE */}
 

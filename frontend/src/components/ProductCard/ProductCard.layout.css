@@ -95,3 +95,484 @@
   }
 }
 
+/* =========================================
+   RESPONSIVE MOBILE PRODUCT CARDS
+========================================= */
+
+@media screen and (max-width: 760px) {
+
+  .shop-page .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* Responsive product image */
+
+  .shop-page .product-card .product-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1.2;
+    flex-shrink: 0;
+  }
+
+  .shop-page .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Product information */
+
+  .shop-page .product-card .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: clamp(6px, 7cqw, 12px);
+    box-sizing: border-box;
+  }
+
+  /* Category name */
+
+  .shop-page .product-category {
+    font-size: clamp(8px, 7cqw, 11px);
+    letter-spacing: 0.3px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Product name */
+
+  .shop-page .product-info h3 {
+    font-size: clamp(12px, 11cqw, 18px);
+    line-height: 1.25;
+    margin: 6px 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Rating */
+
+  .shop-page .product-rating {
+    font-size: clamp(9px, 8cqw, 12px);
+  }
+
+  /* Product prices */
+
+  .shop-page .product-prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 8px 0;
+  }
+
+  .shop-page .product-prices strong {
+    font-size: clamp(11px, 11cqw, 17px);
+  }
+
+  .shop-page .product-prices del {
+    font-size: clamp(9px, 8cqw, 12px);
+  }
+
+  /* =====================================
+     RESPONSIVE ADD TO BOX BUTTON
+  ===================================== */
+
+  .shop-page .product-card .add-cart-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    height: auto;
+    min-height: 36px;
+
+    gap: clamp(3px, 3cqw, 7px);
+    padding: 7px 3px;
+
+    font-size: clamp(9px, 8cqw, 13px);
+    font-weight: 600;
+    line-height: 1.2;
+
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    box-sizing: border-box;
+    margin-top: auto;
+  }
+
+  /* Jewellery box icon */
+
+  .shop-page .add-cart-button svg,
+  .shop-page .add-cart-button img,
+  .shop-page .add-cart-button .jewelry-box-icon {
+    width: clamp(13px, 14cqw, 22px);
+    height: clamp(13px, 14cqw, 22px);
+    min-width: 0;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .shop-page .add-cart-button > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Wishlist icon */
+
+  .shop-page .product-heart {
+    top: 6px;
+    right: 6px;
+    width: clamp(23px, 23cqw, 34px);
+    height: clamp(23px, 23cqw, 34px);
+  }
+
+  .shop-page .product-heart svg {
+    width: clamp(13px, 13cqw, 19px);
+    height: clamp(13px, 13cqw, 19px);
+  }
+
+  /* Sale label */
+
+  .shop-page .sale-label {
+    top: 6px;
+    left: 5px;
+    padding: 4px;
+    font-size: clamp(6px, 6cqw, 9px);
+    letter-spacing: 0;
+  }
+
+  /* Quantity controls */
+
+  .shop-page .product-card .quantity-control {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 34px;
+    gap: clamp(2px, 4cqw, 8px);
+    padding: 3px;
+    box-sizing: border-box;
+    margin-top: auto;
+  }
+
+  .shop-page .quantity-btn {
+    width: clamp(20px, 22cqw, 30px);
+    height: clamp(20px, 22cqw, 30px);
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .shop-page .quantity-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .shop-page .quantity-value {
+    min-width: 10px;
+    font-size: clamp(10px, 10cqw, 14px);
+  }
+}
+
+/* Extra narrow product cards */
+
+@container (max-width: 105px) {
+
+  .shop-page .product-card .add-cart-button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 44px;
+  }
+
+}
+
+/* =========================================
+   EQUAL SIZE RESPONSIVE PRODUCT CARDS
+========================================= */
+
+@media screen and (max-width: 760px) {
+
+  .shop-page .product-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Same image size */
+
+  .shop-page .product-card .product-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1.2;
+    flex-shrink: 0;
+  }
+
+  .shop-page .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Equal information area */
+
+  .shop-page .product-card .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Same category height */
+
+  .shop-page .product-category {
+    line-height: 1.3;
+    height: 2.6em;
+    overflow: hidden;
+  }
+
+  /* Maximum two lines for product name */
+
+.shop-page .product-info h3 {
+  line-height: 1.3;
+  height: 2.6em;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+}
+
+  /* Equal rating height */
+
+  .shop-page .product-rating {
+    min-height: 18px;
+  }
+
+  /* Equal price section */
+
+  .shop-page .product-prices {
+    min-height: 36px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Equal button size and bottom alignment */
+
+  .shop-page .product-card .add-cart-button,
+  .shop-page .product-card .quantity-control {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    min-height: 48px;
+    margin-top: auto;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  /* Prevent button text overlap */
+
+  .shop-page .add-cart-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px;
+    font-size: clamp(9px, 8cqw, 12px);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .shop-page .add-cart-button .jewelry-box-icon,
+  .shop-page .add-cart-button svg {
+    width: clamp(12px, 13cqw, 20px);
+    height: clamp(12px, 13cqw, 20px);
+    flex-shrink: 0;
+  }
+}
+
+/* =========================================
+   COMPACT MOBILE PRODUCT CARDS
+========================================= */
+
+@media screen and (max-width: 760px) {
+
+  .shop-page .product-card {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    border-radius: 7px;
+  }
+
+  /* Reduce image height */
+
+  .shop-page .product-card .product-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 0.95;
+    flex-shrink: 0;
+  }
+
+  /* Reduce information spacing */
+
+  .shop-page .product-card .product-info {
+    padding: 7px;
+    gap: 3px;
+    flex: 1;
+  }
+
+  /* Category */
+
+  .shop-page .product-category {
+    font-size: clamp(8px, 7cqw, 10px);
+    height: 1.3em;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+    overflow: hidden;
+  }
+
+  /* Product name */
+
+  .shop-page .product-info h3 {
+    font-size: clamp(11px, 10cqw, 15px);
+    line-height: 1.2;
+    height: 2.4em;
+    margin: 3px 0;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Rating */
+
+  .shop-page .product-rating {
+    font-size: 10px;
+    min-height: 13px;
+    line-height: 1.3;
+  }
+
+  /* Prices */
+
+  .shop-page .product-prices {
+    min-height: 26px;
+    margin: 3px 0 5px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .shop-page .product-prices strong {
+    font-size: clamp(11px, 10cqw, 15px);
+  }
+
+  .shop-page .product-prices del {
+    font-size: 9px;
+  }
+
+  /* Compact Add to Box button */
+
+  .shop-page .product-card .add-cart-button,
+  .shop-page .product-card .quantity-control {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    margin-top: auto;
+    padding: 4px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  .shop-page .product-card .add-cart-button {
+    font-size: clamp(9px, 8cqw, 11px);
+    gap: 3px;
+    flex-wrap: wrap;
+    line-height: 1.2;
+  }
+
+  .shop-page .add-cart-button svg,
+  .shop-page .add-cart-button .jewelry-box-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+}
+
+/* MOBILE BADGE AND WISHLIST ALIGNMENT */
+
+@media screen and (max-width: 760px) {
+
+  .shop-page .product-image {
+    position: relative;
+  }
+
+  /* New Arrival - Bottom Left */
+
+  .shop-page .product-card .sale-label {
+    position: absolute;
+
+    top: auto;
+    bottom: 6px;
+    left: 6px;
+    right: auto;
+
+    max-width: calc(100% - 12px);
+    padding: 4px 5px;
+
+    font-size: clamp(7px, 7cqw, 10px);
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: normal;
+
+    border-radius: 3px;
+    box-sizing: border-box;
+    z-index: 2;
+  }
+
+  /* Wishlist - Top Right */
+
+  .shop-page .product-card .product-heart {
+    position: absolute;
+
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+    left: auto;
+
+    width: clamp(24px, 24cqw, 32px);
+    height: clamp(24px, 24cqw, 32px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 3;
+  }
+
+  .shop-page .product-heart svg {
+    width: 15px;
+    height: 15px;
+  }
+}

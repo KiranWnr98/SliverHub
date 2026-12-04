@@ -98,14 +98,18 @@ function getCategory(
 
 function normalizePayment(method: string): string {
 
+  if (/^(?:cod|cash[\s_-]+on[\s_-]+delivery)$/i.test(method.trim()))
+    return 'UPI';
+
   if (/upi/i.test(method)) return 'UPI';
 
   if (/card/i.test(method)) return 'Card';
 
-  if (/cod|cash on delivery/i.test(method))
-    return 'COD';
-
   return method || 'Unknown';
+}
+
+function normalizePaymentStatus(status: string): string {
+  return /^cod$/i.test(status.trim()) ? 'Pending' : status;
 }
 
 /* =========================================
@@ -206,7 +210,7 @@ export function getReportRows(
         paymentMethod:
           normalizePayment(paymentMethod),
 
-        paymentStatus,
+        paymentStatus: normalizePaymentStatus(paymentStatus),
         status,
       });
 

@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 export type PaymentSettings = {
   upiEnabled: boolean;
   cardEnabled: boolean;
-  codEnabled: boolean;
   netBankingEnabled: boolean;
   walletEnabled: boolean;
 
@@ -16,8 +15,6 @@ export type PaymentSettings = {
   razorpayKeyId: string;
 
   minimumOrderAmount: number;
-  codCharges: number;
-  maximumCodAmount: number;
 
   paymentInstructions: string;
 };
@@ -33,7 +30,6 @@ const PAYMENT_EVENT = 'silverhub-payments-changed';
 export const defaultPaymentSettings: PaymentSettings = {
   upiEnabled: true,
   cardEnabled: true,
-  codEnabled: true,
   netBankingEnabled: false,
   walletEnabled: false,
 
@@ -42,8 +38,6 @@ export const defaultPaymentSettings: PaymentSettings = {
   razorpayKeyId: '',
 
   minimumOrderAmount: 0,
-  codCharges: 0,
-  maximumCodAmount: 5000,
 
   paymentInstructions: '',
 };
@@ -60,7 +54,7 @@ export function getPaymentSettings(): PaymentSettings {
       return { ...defaultPaymentSettings };
     }
 
-    const parsed = JSON.parse(saved);
+    const parsed: unknown = JSON.parse(saved);
 
     if (
       !parsed ||
@@ -70,11 +64,34 @@ export function getPaymentSettings(): PaymentSettings {
       return { ...defaultPaymentSettings };
     }
 
-    return {
+    const storedSettings = parsed as Record<string, unknown>;
+    const normalized = {
       ...defaultPaymentSettings,
-      ...parsed,
-    };
-  } catch {
+      ...storedSettings,
+    } as PaymentSettings & Record<string, unknown>;
+    const legacySettings = [
+      'codEnabled',
+      'codCharges',
+      'maximumCodAmount',
+    ];
+    const hasLegacySettings = legacySettings.some((key) =>
+      Object.prototype.hasOwnProperty.call(storedSettings, key),
+    );
+
+    if (hasLegacySettings) {
+      for (const key of legacySettings) {
+        Reflect.deleteProperty(normalized, key);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      } catch (error) {
+        console.error('Unable to migrate saved payment settings.', error);
+      }
+    }
+
+    return normalized;
+  } catch (error) {
+    console.error('Unable to read saved payment settings.', error);
     return { ...defaultPaymentSettings };
   }
 }

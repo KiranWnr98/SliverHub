@@ -634,3 +634,157 @@
   }
 }
 
+/* =========================================
+   PREMIUM SILVER DIAMOND DROPDOWN
+========================================= */
+
+/* Remove old thunder icon */
+
+.silver-compact-icon {
+  display: none !important;
+}
+
+/* Live silver rate alignment */
+
+.silver-compact-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.silver-compact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.silver-compact-graph {
+  flex-shrink: 0;
+}
+
+/* Diamond dropdown container */
+
+.silver-compact-trigger .silver-diamond-arrow {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+
+  padding: 0;
+  margin: 0;
+
+  color: #ffffff;
+  background: transparent;
+
+  flex-shrink: 0;
+
+  transition: transform 0.3s ease;
+}
+
+/* Diamond SVG */
+
+.silver-diamond-svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+}
+
+/* Golden diamond border */
+
+.silver-diamond-border {
+  fill: rgba(201, 154, 78, 0.06);
+  stroke: #e7c78e;
+
+  filter: drop-shadow(
+    0 0 4px rgba(231, 199, 142, 0.45)
+  );
+
+  transition:
+    stroke 0.3s ease,
+    fill 0.3s ease,
+    filter 0.3s ease;
+}
+
+/* Chevron rotation animation */
+
+.silver-diamond-chevron {
+  color: #ffffff;
+
+  transform-origin: 20px 20px;
+
+  transition: transform 0.4s
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dropdown expanded */
+
+.silver-diamond-arrow.is-open
+.silver-diamond-chevron {
+  transform: rotate(180deg);
+}
+
+/* Premium hover effect */
+
+.silver-compact-trigger:hover
+.silver-diamond-border {
+  stroke: #ffe4a8;
+
+  fill: rgba(201, 154, 78, 0.15);
+
+  filter: drop-shadow(
+    0 0 7px rgba(231, 199, 142, 0.65)
+  );
+}
+
+.silver-compact-trigger:hover
+.silver-diamond-arrow {
+  transform: scale(1.06);
+}
+
+/* =========================================
+   MOBILE RESPONSIVE DIAMOND
+========================================= */
+
+@media screen and (max-width: 600px) {
+
+  .silver-compact-trigger {
+    gap: 8px;
+  }
+
+  .silver-compact-trigger .silver-diamond-arrow {
+    width: clamp(25px, 8vw, 32px);
+    height: clamp(25px, 8vw, 32px);
+    min-width: clamp(25px, 8vw, 32px);
+  }
+
+  .silver-compact-info {
+    min-width: 0;
+  }
+
+  .silver-compact-graph {
+    flex-shrink: 0;
+  }
+
+  .silver-compact-trigger:hover
+  .silver-diamond-arrow {
+    transform: none;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .silver-diamond-arrow,
+  .silver-diamond-chevron,
+  .silver-diamond-border {
+    transition: none;
+  }
+}

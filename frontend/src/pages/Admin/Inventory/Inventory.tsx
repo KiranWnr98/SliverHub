@@ -19,6 +19,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import AdminProductThumbnail from '../../../components/AdminProductThumbnail/AdminProductThumbnail';
 import { ProductContext } from '../../../context/ProductContextValue';
 import type { Product } from '../../../types';
 import './Inventory.css';
@@ -330,7 +331,10 @@ export default function Inventory() {
           <div className="inventory-panel-heading"><h2><AlertTriangle size={17} /> Restock Alerts</h2></div>
           {restockAlerts.length ? restockAlerts.map((product) => (
             <button className="restock-item" key={product.id} onClick={() => setSelectedProductId(product.id)}>
-              <img src={product.image} alt="" />
+              <AdminProductThumbnail
+                product={product}
+                className="inventory-restock-thumbnail"
+              />
               <span><strong>{product.name}</strong><em>{getStock(product) === 0 ? 'Out of stock' : `Only ${getStock(product)} left`}</em></span>
               <ChevronRight size={17} />
             </button>
@@ -373,7 +377,7 @@ export default function Inventory() {
                   return (
                     <tr key={product.id} className={selectedProduct?.id === product.id ? 'is-selected' : ''} onClick={() => setSelectedProductId(product.id)}>
                       <td>{(page - 1) * pageSize + index + 1}</td>
-                      <td><div className="inventory-product-cell"><img src={product.image} alt={product.name} /><strong>{product.name}</strong></div></td>
+                      <td><div className="inventory-product-cell"><AdminProductThumbnail product={product} /><strong>{product.name}</strong></div></td>
                       <td>{product.sku || `SH-${String(product.id).padStart(4, '0')}`}</td>
                       <td>{product.category}</td>
                       <td className="stock-quantity">{quantity}</td>
@@ -406,7 +410,10 @@ export default function Inventory() {
           <div className="inventory-panel-heading"><h2>Product Stock Details</h2></div>
           {selectedProduct ? (
             <>
-              <img className="inventory-detail-image" src={selectedProduct.image} alt={selectedProduct.name} />
+              <AdminProductThumbnail
+                product={selectedProduct}
+                className="inventory-detail-image"
+              />
               <div className="inventory-detail-title"><h3>{selectedProduct.name}</h3><span className={`stock-status status-${getStockStatus(getStock(selectedProduct))}`}>{getStockStatus(getStock(selectedProduct)).replaceAll('-', ' ')}</span></div>
               <dl className="inventory-detail-list">
                 <div><dt>SKU</dt><dd>{selectedProduct.sku || `SH-${String(selectedProduct.id).padStart(4, '0')}`}</dd></div>

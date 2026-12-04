@@ -173,12 +173,13 @@ export async function deleteProductMediaFiles(
 }
 
 /**
- * Removes media files that are no longer referenced by products.
+ * Removes media files that are no longer referenced by products or categories.
  *
  * Pending uploads are protected from accidental cleanup.
  */
 export async function pruneUnusedProductMedia(
   references: ProductMediaReference[],
+  categoryImages: string[] = [],
 ): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
 
@@ -191,9 +192,9 @@ export async function pruneUnusedProductMedia(
       )
       .map((reference) => reference.id),
   );
-
-  for (const id of retainedIds) {
-    pendingMediaIds.delete(id);
+  for (const image of categoryImages) {
+    const mediaId = productImageMediaId(image);
+    if (mediaId) retainedIds.add(mediaId);
   }
 
   await new Promise<void>((resolve, reject) => {
@@ -223,7 +224,12 @@ export async function pruneUnusedProductMedia(
       );
     };
 
-    transaction.oncomplete = () => resolve();
+    transaction.oncomplete = () => {
+      for (const id of retainedIds) {
+        pendingMediaIds.delete(id);
+      }
+      resolve();
+    };
 
     transaction.onerror = () => {
       reject(transactionError(transaction));

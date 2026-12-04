@@ -7,7 +7,6 @@ import {
 import {
   CreditCard,
   Smartphone,
-  Banknote,
   Landmark,
   Wallet,
   ShieldCheck,
@@ -22,7 +21,6 @@ import {
   RotateCcw,
   Info,
   Receipt,
-  CircleDollarSign,
 } from 'lucide-react';
 
 import {
@@ -50,7 +48,6 @@ type Notification = {
 type PaymentMethodKey =
   | 'upiEnabled'
   | 'cardEnabled'
-  | 'codEnabled'
   | 'netBankingEnabled'
   | 'walletEnabled';
 
@@ -167,13 +164,6 @@ export default function Payments() {
       available: true,
     },
     {
-      key: 'codEnabled',
-      name: 'Cash on Delivery',
-      description: 'Customers can pay when their order arrives',
-      icon: <Banknote size={23} />,
-      available: true,
-    },
-    {
       key: 'netBankingEnabled',
       name: 'Net Banking',
       description: 'Direct payments through supported banks',
@@ -248,8 +238,7 @@ export default function Payments() {
 
     if (
       !settings.upiEnabled &&
-      !settings.cardEnabled &&
-      !settings.codEnabled
+      !settings.cardEnabled
     ) {
       notify(
         'Please enable at least one payment method.',
@@ -258,11 +247,7 @@ export default function Payments() {
       return;
     }
 
-    const amounts = [
-      settings.minimumOrderAmount,
-      settings.codCharges,
-      settings.maximumCodAmount,
-    ];
+    const amounts = [settings.minimumOrderAmount];
 
     if (
       amounts.some(
@@ -272,18 +257,6 @@ export default function Payments() {
     ) {
       notify(
         'Please enter valid payment amounts.',
-        'error'
-      );
-      return;
-    }
-
-    if (
-      settings.codEnabled &&
-      settings.maximumCodAmount <
-        settings.minimumOrderAmount
-    ) {
-      notify(
-        'Maximum COD amount cannot be less than the minimum order amount.',
         'error'
       );
       return;
@@ -440,22 +413,6 @@ export default function Payments() {
 
         </div>
 
-        <div className="pay-overview-card">
-
-          <div className="pay-overview-icon">
-            <CircleDollarSign size={24} />
-          </div>
-
-          <div>
-            <p>COD Charges</p>
-            <h2>
-              ₹{savedSettings.codCharges.toLocaleString('en-IN')}
-            </h2>
-            <span>Configured per COD order</span>
-          </div>
-
-        </div>
-
       </div>
 
       {/* =================================
@@ -546,7 +503,7 @@ export default function Payments() {
 
           <PaymentCard
             title="Payment Rules"
-            description="Configure order limits and additional payment charges."
+            description="Configure the minimum order amount and payment instructions."
             icon={<Receipt size={23} />}
           >
 
@@ -577,66 +534,6 @@ export default function Payments() {
 
                 <small>
                   Minimum purchase amount required.
-                </small>
-
-              </label>
-
-              <label className="pay-field">
-
-                <span>COD Charges</span>
-
-                <div className="pay-input-wrapper">
-
-                  <IndianRupee size={17} />
-
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    disabled={!settings.codEnabled}
-                    value={settings.codCharges}
-                    onChange={(event) =>
-                      update(
-                        'codCharges',
-                        Number(event.target.value)
-                      )
-                    }
-                  />
-
-                </div>
-
-                <small>
-                  Additional charge for Cash on Delivery.
-                </small>
-
-              </label>
-
-              <label className="pay-field">
-
-                <span>Maximum COD Amount</span>
-
-                <div className="pay-input-wrapper">
-
-                  <IndianRupee size={17} />
-
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    disabled={!settings.codEnabled}
-                    value={settings.maximumCodAmount}
-                    onChange={(event) =>
-                      update(
-                        'maximumCodAmount',
-                        Number(event.target.value)
-                      )
-                    }
-                  />
-
-                </div>
-
-                <small>
-                  Maximum order value eligible for COD.
                 </small>
 
               </label>
@@ -844,30 +741,9 @@ export default function Payments() {
             </div>
 
             <div className="pay-summary-row">
-              <span>Cash on Delivery</span>
-
-              <span className={
-                savedSettings.codEnabled
-                  ? 'pay-text-active'
-                  : 'pay-text-disabled'
-              }>
-                {savedSettings.codEnabled
-                  ? 'Enabled'
-                  : 'Disabled'}
-              </span>
-            </div>
-
-            <div className="pay-summary-row">
               <span>Minimum Order</span>
               <strong>
                 ₹{savedSettings.minimumOrderAmount}
-              </strong>
-            </div>
-
-            <div className="pay-summary-row">
-              <span>COD Limit</span>
-              <strong>
-                ₹{savedSettings.maximumCodAmount}
               </strong>
             </div>
 

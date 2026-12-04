@@ -1,16 +1,23 @@
 
-import { useContext, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus, Search, Upload, Download, Layers, ShoppingBag, Eye,
   EyeOff, Pencil, Copy, Trash2, GripVertical, ChevronDown,
   ChevronLeft, ChevronRight, ExternalLink, X, Check,
   Star, LayoutGrid, List, ArrowUpDown,
 } from 'lucide-react';
+import CategoryImage from '../../../components/CategoryImage/CategoryImage';
 import { ProductContext } from '../../../context/ProductContextValue';
+import {
+  deleteProductMediaFiles,
+  productImageReference,
+  saveProductMediaFile,
+} from '../../../services/productMediaStore';
 import type { Category } from '../../../types';
 import './Categories.css';
 
 type CategoryStatus = 'all' | 'visible' | 'hidden';
+const MAX_CATEGORY_IMAGE_SIZE = 10 * 1024 * 1024;
 
 const emptyForm = {
   name: '',
@@ -19,6 +26,43 @@ const emptyForm = {
   isActive: true,
   isFeatured: false,
 };
+
+function newCategoryImageId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `category-image-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+async function validateCategoryImage(file: File): Promise<void> {
+  if (file.size === 0) {
+    throw new Error('Empty image files are not allowed.');
+  }
+  if (file.size > MAX_CATEGORY_IMAGE_SIZE) {
+    throw new Error('Category images must be 10 MB or smaller.');
+  }
+
+  const filename = file.name.toLowerCase();
+  const isJpeg = filename.endsWith('.jpg') || filename.endsWith('.jpeg');
+  const isPng = filename.endsWith('.png');
+  if (!isJpeg && !isPng) {
+    throw new Error('Choose a JPG, JPEG, or PNG image.');
+  }
+
+  const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const matchesJpeg =
+    signature.length >= 3 &&
+    signature[0] === 0xff &&
+    signature[1] === 0xd8 &&
+    signature[2] === 0xff;
+  const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const matchesPng = pngSignature.every(
+    (byte, index) => signature[index] === byte,
+  );
+
+  if ((isJpeg && !matchesJpeg) || (isPng && !matchesPng)) {
+    throw new Error('Image contents do not match the selected JPG or PNG file type.');
+  }
+}
 
 export default function Categories() {
   const context = useContext(ProductContext);
@@ -62,6 +106,18 @@ export default function Categories() {
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const categoryImageInputRef = useRef<HTMLInputElement>(null);
+  const imagePreviewUrlRef = useRef<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrlRef.current) {
+        URL.revokeObjectURL(imagePreviewUrlRef.current);
+      }
+    };
+  }, []);
 
   const activeCategories = useMemo(
     () => categories.filter((category) => category.isDeleted !== true),
@@ -151,8 +207,24 @@ export default function Categories() {
   const openAddModal = () => {
     setEditingCategory(null);
     setForm(emptyForm);
+    clearSelectedImage();
     setError('');
     setModalOpen(true);
+  };
+
+  const clearSelectedImage = () => {
+    if (imagePreviewUrlRef.current) {
+      URL.revokeObjectURL(imagePreviewUrlRef.current);
+      imagePreviewUrlRef.current = null;
+    }
+    setImagePreviewUrl(null);
+    setImageFile(null);
+  };
+
+  const closeCategoryModal = () => {
+    setModalOpen(false);
+    clearSelectedImage();
+    setError('');
   };
 
   const openEditModal = (category: Category) => {
@@ -164,19 +236,42 @@ export default function Categories() {
       isActive: category.isActive !== false,
       isFeatured: Boolean(category.isFeatured),
     });
+    clearSelectedImage();
     setError('');
     setModalOpen(true);
   };
 
-  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCategoryImageChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      await validateCategoryImage(file);
+      clearSelectedImage();
+      const previewUrl = URL.createObjectURL(file);
+      imagePreviewUrlRef.current = previewUrl;
+      setImagePreviewUrl(previewUrl);
+      setImageFile(file);
+      setError('');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to use this image file.',
+      );
+    }
+  };
+
+  const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
     const name = form.name.trim();
     const subtitle = form.subtitle.trim();
-    const image = form.image.trim();
+    let image = form.image.trim();
 
-    if (!name || !subtitle || !image) {
+    if (!name || !subtitle || (!image && !imageFile)) {
       setError('Please complete all required fields.');
       return;
     }
@@ -192,7 +287,14 @@ export default function Categories() {
       return;
     }
 
+    let uploadedMediaId: string | null = null;
     try {
+      if (imageFile) {
+        uploadedMediaId = newCategoryImageId();
+        await saveProductMediaFile(uploadedMediaId, imageFile);
+        image = productImageReference(uploadedMediaId);
+      }
+
       if (editingCategory) {
         updateCategory(editingCategory.id, {
           name,
@@ -213,8 +315,15 @@ export default function Categories() {
         setSelectedCategoryId(created.id);
       }
 
-      setModalOpen(false);
+      closeCategoryModal();
     } catch (err) {
+      if (uploadedMediaId) {
+        try {
+          await deleteProductMediaFiles([uploadedMediaId]);
+        } catch (cleanupError) {
+          console.error('Unable to remove an unsaved category image.', cleanupError);
+        }
+      }
       setError(err instanceof Error ? err.message : 'Unable to save category.');
     }
   };
@@ -508,7 +617,7 @@ export default function Categories() {
             <div className="category-recycle-list">
               {recentlyDeletedCategories.map((category) => (
                 <div className="category-recycle-item" key={category.id}>
-                  <img src={category.image} alt={category.name} />
+                  <CategoryImage image={category.image} alt={category.name} />
                   <div className="category-recycle-info">
                     <strong>{category.name}</strong>
                     <span>
@@ -575,8 +684,13 @@ export default function Categories() {
               className={`category-image-card ${selectedCategoryId === category.id ? 'active' : ''}`}
               key={category.id}
               onClick={() => setSelectedCategoryId(category.id)}
-              style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.78),transparent 70%),url("${category.image}")` }}
             >
+              <CategoryImage
+                image={category.image}
+                alt=""
+                className="category-image-card-bg"
+              />
+              <span className="category-image-card-shade" aria-hidden="true" />
               <span className="category-image-card-text">
                 <strong>{category.name}</strong>
                 <small>{getProductCount(category.name)} Products</small>
@@ -695,7 +809,7 @@ export default function Categories() {
                           {(page - 1) * pageSize + index + 1}
                         </td>
                         <td className="category-name-cell">{category.name}</td>
-                        <td><img className="category-table-image" src={category.image} alt={category.name} /></td>
+                        <td><CategoryImage className="category-table-image" image={category.image} alt={category.name} /></td>
                         <td>{getProductCount(category.name)}</td>
                         <td>
                           <span
@@ -740,7 +854,7 @@ export default function Categories() {
                   key={category.id}
                   onClick={() => setSelectedCategoryId(category.id)}
                 >
-                  <img src={category.image} alt={category.name} />
+                  <CategoryImage image={category.image} alt={category.name} />
                   <strong>{category.name}</strong>
                   <span>{getProductCount(category.name)} products</span>
                   <small>{category.isActive === false ? 'Hidden' : 'Visible'}</small>
@@ -777,7 +891,7 @@ export default function Categories() {
           {selectedCategory ? (
             <>
               <div className="category-details-image-wrap">
-                <img src={selectedCategory.image} alt={selectedCategory.name} />
+                <CategoryImage image={selectedCategory.image} alt={selectedCategory.name} />
                 <button onClick={() => openEditModal(selectedCategory)} aria-label="Edit category"><Pencil size={17} /></button>
               </div>
               <h3>{selectedCategory.name}</h3>
@@ -907,7 +1021,7 @@ export default function Categories() {
 
       {modalOpen && (
         <div className="category-modal-backdrop" onMouseDown={(e) => {
-          if (e.target === e.currentTarget) setModalOpen(false);
+          if (e.target === e.currentTarget) closeCategoryModal();
         }}>
           <form className="category-modal" onSubmit={handleSave}>
             <div className="category-modal-heading">
@@ -915,7 +1029,7 @@ export default function Categories() {
                 <span className="categories-eyebrow">SILVER HUB ADMIN</span>
                 <h2>{editingCategory ? 'Edit Category' : 'Add Category'}</h2>
               </div>
-              <button type="button" onClick={() => setModalOpen(false)}><X /></button>
+              <button type="button" onClick={closeCategoryModal}><X /></button>
             </div>
 
             <label>Category Name *
@@ -924,13 +1038,58 @@ export default function Categories() {
             <label>Subtitle / Description *
               <textarea value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Describe this category..." required />
             </label>
-            <label>Category Image URL *
-              <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://..." required />
+            <label>Category Image URL
+              <input
+                value={form.image}
+                onChange={(e) => {
+                  setForm({ ...form, image: e.target.value });
+                  clearSelectedImage();
+                }}
+                placeholder="https://..."
+              />
             </label>
 
-            {form.image && (
+            <input
+              ref={categoryImageInputRef}
+              type="file"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              hidden
+              onChange={handleCategoryImageChange}
+            />
+            <div className="category-image-upload-actions">
+              <button
+                type="button"
+                className="category-outline-btn"
+                onClick={() => categoryImageInputRef.current?.click()}
+              >
+                <Upload size={16} /> Browse Files
+              </button>
+              {(imageFile || form.image) && (
+                <button
+                  type="button"
+                  className="category-image-remove-btn"
+                  onClick={() => {
+                    setForm({ ...form, image: '' });
+                    clearSelectedImage();
+                  }}
+                >
+                  <X size={15} /> Remove Image
+                </button>
+              )}
+              <span>JPG, JPEG, or PNG · Max 10 MB</span>
+            </div>
+
+            {imageFile && (
+              <p className="category-image-file-name">{imageFile.name}</p>
+            )}
+
+            {(imagePreviewUrl || form.image) && (
               <div className="category-modal-image-preview">
-                <img src={form.image} alt="Category preview" onError={(e) => { e.currentTarget.style.opacity = '0.25'; }} />
+                <CategoryImage
+                  image={imagePreviewUrl ?? form.image}
+                  alt="Category image preview"
+                  loading="eager"
+                />
               </div>
             )}
 
@@ -946,7 +1105,7 @@ export default function Categories() {
             {error && <p className="category-form-error">{error}</p>}
 
             <div className="category-modal-actions">
-              <button type="button" className="category-cancel-btn" onClick={() => setModalOpen(false)}>Cancel</button>
+              <button type="button" className="category-cancel-btn" onClick={closeCategoryModal}>Cancel</button>
               <button type="submit" className="category-primary-btn"><Check size={17} /> Save Category</button>
             </div>
           </form>

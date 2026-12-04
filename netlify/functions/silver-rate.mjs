@@ -1,6 +1,6 @@
 const API_KEY = process.env.METALCHARTS_API_KEY;
 
-const CACHE_DURATION = 10 * 60 * 1000;
+const CACHE_DURATION =24 * 60 * 60 * 1000;
 const RETAIL_ADJUSTMENT = 1.35736;
 
 let cachedRate = null;

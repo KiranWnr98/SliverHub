@@ -11,7 +11,9 @@ import { newArrivals } from '../data/collections';
 import { categories as defaultCategories } from '../data/categories';
 import { products as featuredProducts } from '../data/products';
 import type { Category, Product, ProductMediaReference } from '../types';
-import { pruneUnusedProductMedia } from '../services/productMediaStore';
+import {
+  pruneUnusedProductMedia,
+} from '../services/productMediaStore';
 import { ProductContext } from './ProductContextValue';
 import type {
   NewProductInput,
@@ -24,6 +26,7 @@ import type {
 const STORAGE_KEY = 'silverhub-products';
 const CATEGORY_STORAGE_KEY = 'silverhub-categories';
 const STORAGE_VERSION = 1;
+const CATALOGUE_SEED_VERSION = 1;
 const DEFAULT_STOCK = 10;
 const dateKeyPattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -34,6 +37,7 @@ interface ProductState {
 
 interface PersistedProductState extends ProductState {
   version: number;
+  catalogueSeedVersion?: number;
 }
 
 type ProductAction =
@@ -106,11 +110,14 @@ function validateCategoryFields(input: {
 }): void {
   if (!input.name?.trim()) throw new Error('Category name is required.');
   if (!input.subtitle?.trim()) throw new Error('Category subtitle is required.');
-  if (!input.image?.trim()) throw new Error('Category image URL is required.');
+  if (!input.image?.trim()) throw new Error('Category image is required.');
 }
 
 const seedCatalog: Product[] = [
-  ...featuredProducts.map((product) => ({ ...product, isFeatured: true })),
+  ...featuredProducts.map((product) => ({
+    ...product,
+    isFeatured: product.isFeatured ?? true,
+  })),
   ...newArrivals.map((product) => ({ ...product, isFeatured: false })),
 ];
 
@@ -306,6 +313,7 @@ function createSeedState(now: string): ProductState {
 function persistProductState(state: ProductState): void {
   const saved: PersistedProductState = {
     version: STORAGE_VERSION,
+    catalogueSeedVersion: CATALOGUE_SEED_VERSION,
     ...state,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
@@ -327,44 +335,142 @@ function readInitialState(): ProductState {
 
   try {
     const saved: unknown = JSON.parse(serialized);
+    const savedState = isRecord(saved) ? saved : undefined;
+    const savedProducts = Array.isArray(saved)
+      ? saved
+      : savedState?.products;
     if (
-      !isRecord(saved) ||
-      saved.version !== STORAGE_VERSION ||
-      !Array.isArray(saved.products) ||
-      (saved.deletedProductIds !== undefined &&
-        !Array.isArray(saved.deletedProductIds))
+      !Array.isArray(savedProducts) ||
+      (savedState?.deletedProductIds !== undefined &&
+        !Array.isArray(savedState.deletedProductIds))
     ) {
-      console.warn('The saved product catalog is outdated or invalid; using the current catalog.');
+      console.warn('The saved product catalog is invalid; using the current catalog.');
       return seeds;
     }
 
-    const validProducts = saved.products.filter(isProductRecord);
-    const savedDeletedProductIds = Array.isArray(saved.deletedProductIds)
-      ? saved.deletedProductIds
+    const validProducts = savedProducts.filter(isProductRecord);
+    const savedDeletedProductIds = Array.isArray(savedState?.deletedProductIds)
+      ? savedState.deletedProductIds
       : [];
     const deletedProductIds = savedDeletedProductIds.filter(
       (id): id is number => Number.isInteger(id) && (id as number) > 0,
     );
-    if (saved.products.length > 0 && validProducts.length === 0) {
+    if (savedProducts.length > 0 && validProducts.length === 0) {
       console.warn('The saved product catalog contains no valid products; using the current catalog.');
       return seeds;
     }
 
     const deleted = new Set(deletedProductIds);
     const seedById = new Map(seeds.products.map((product) => [product.id, product]));
+    const newSeedIds = new Set(featuredProducts
+      .filter((product) => product.category === 'Anklets')
+      .map((product) => product.id));
     const savedById = new Map(
-        validProducts
-          .filter((product) => !deleted.has(product.id))
-          .map((product) => [
+      validProducts
+        .filter((product) => !deleted.has(product.id))
+        .map((product) => {
+          const fallback = seedById.get(product.id);
+          const isUnrelatedNewSeedId =
+            fallback &&
+            newSeedIds.has(product.id) &&
+            (product.name !== fallback.name ||
+              product.category !== fallback.category);
+
+          // Restore the seeded product image for older saved records that
+          // contain an empty or SVG placeholder image. Preserve custom media
+          // and avoid applying an Anklet seed image to an unrelated old item
+          // that happens to have the same ID.
+          const productWithRestoredImage = {
+            ...product,
+            image:
+              !isUnrelatedNewSeedId &&
+              fallback?.image &&
+              !product.primaryMediaId &&
+              (!product.image.trim() ||
+                product.image.startsWith('data:image/svg+xml'))
+                ? fallback.image
+                : product.image,
+          };
+
+          return [
             product.id,
-            normalizeProduct(product, seedById.get(product.id), now),
-          ]),
+            normalizeProduct(
+              productWithRestoredImage,
+              isUnrelatedNewSeedId ? undefined : fallback,
+              now,
+            ),
+          ] as const;
+        }),
     );
 
+    const hasCurrentSeedVersion =
+      savedState?.catalogueSeedVersion === CATALOGUE_SEED_VERSION;
+    let nextProductId = Math.max(
+      0,
+      ...savedById.keys(),
+      ...deletedProductIds,
+      ...seeds.products.map((product) => product.id),
+    );
     for (const seed of seeds.products) {
-      if (!savedById.has(seed.id) && !deleted.has(seed.id)) {
-        savedById.set(seed.id, seed);
+      const isNewSeed = newSeedIds.has(seed.id);
+      if (isNewSeed && hasCurrentSeedVersion) continue;
+
+      if (!isNewSeed) {
+        const seedSku = seed.sku?.trim().toLowerCase();
+        const skuAlreadyExists = Array.from(savedById.values()).some(
+          (product) => product.sku?.trim().toLowerCase() === seedSku,
+        );
+        if (
+          !savedById.has(seed.id) &&
+          !deleted.has(seed.id) &&
+          !skuAlreadyExists
+        ) {
+          savedById.set(seed.id, seed);
+        }
+        continue;
       }
+
+      const seedSku = seed.sku?.trim() || `SH-${String(seed.id).padStart(4, '0')}`;
+      const normalizedSeedSku = seedSku.toLowerCase();
+      const existingBySku = Array.from(savedById.values()).find(
+        (product) => product.sku?.trim().toLowerCase() === normalizedSeedSku,
+      );
+      if (existingBySku) {
+        const isExistingSeed =
+          hasCurrentSeedVersion ||
+          (existingBySku.name === seed.name &&
+            existingBySku.category === seed.category);
+        if (isExistingSeed) continue;
+
+        let replacementSku = `${seedSku}-LEGACY`;
+        let replacementIndex = 2;
+        const skuIsUsed = (sku: string) =>
+          Array.from(savedById.values()).some(
+            (product) => product.sku?.trim().toLowerCase() === sku.toLowerCase(),
+          );
+        while (skuIsUsed(replacementSku)) {
+          replacementSku = `${seedSku}-LEGACY-${replacementIndex}`;
+          replacementIndex += 1;
+        }
+        savedById.set(existingBySku.id, {
+          ...existingBySku,
+          sku: replacementSku,
+        });
+      }
+
+      let productId = seed.id;
+      if (savedById.has(productId) || deleted.has(productId)) {
+        do {
+          nextProductId += 1;
+        } while (savedById.has(nextProductId) || deleted.has(nextProductId));
+        productId = nextProductId;
+      }
+
+      const product =
+        productId === seed.id
+          ? seed
+          : normalizeProduct({ ...seed, id: productId }, seed, now);
+      savedById.set(productId, product);
     }
 
     return softDeleteExpiredProducts(
@@ -566,10 +672,11 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     const mediaReferences = state.products.flatMap(
       (product) => product.media ?? [],
     );
-    void pruneUnusedProductMedia(mediaReferences).catch((error: unknown) => {
-      console.error('Unable to clean up unused local product media.', error);
+    const categoryImages = categories.map((category) => category.image);
+    void pruneUnusedProductMedia(mediaReferences, categoryImages).catch((error: unknown) => {
+      console.error('Unable to clean up unused local media.', error);
     });
-  }, [state]);
+  }, [state, categories]);
 
   const processScheduledDeletions = useCallback(() => {
     dispatch({
