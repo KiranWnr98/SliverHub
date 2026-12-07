@@ -1,8 +1,8 @@
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Users, ShoppingBag, Gem, Crown, Search, Download, Upload,
-  Plus, Eye, MoreHorizontal, X, Phone, Mail, MapPin,
+  Plus, X, Phone, Mail, MapPin,
   CalendarDays, Repeat, Heart, Tag, ChevronLeft, ChevronRight,
   Pencil, TrendingUp, Package, CreditCard, Clock, ReceiptText
 } from 'lucide-react';
@@ -11,6 +11,15 @@ import { products as catalogueProducts } from '../../../data/products';
 
 type CustomerStatus = 'Active' | 'Inactive';
 type CustomerType = 'New' | 'Repeat' | 'VIP';
+
+interface CustomerForm {
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  type: CustomerType;
+  status: CustomerStatus;
+}
 
 interface Customer {
   id: number;
@@ -37,6 +46,40 @@ const initialCustomers: Customer[] = [
   { id: 7, name: 'Sravani Das', email: 'sravani.das@gmail.com', phone: '+91 91234 66778', orders: 2, spent: 4999, type: 'New', status: 'Active', joined: '12 Jul 2026', location: 'Kakinada, Andhra Pradesh, India', lastPurchase: '08 Nov 2026', preferredCategories: ['Earrings'] },
   { id: 8, name: 'Arjun Naik', email: 'arjun.naik@gmail.com', phone: '+91 99955 44332', orders: 4, spent: 9299, type: 'New', status: 'Active', joined: '15 Jul 2026', location: 'Rajahmundry, Andhra Pradesh, India', lastPurchase: '01 Nov 2026', preferredCategories: ['Necklaces'] },
 ];
+
+const CUSTOMERS_STORAGE_KEY = 'silverhub-admin-customers';
+
+const readStoredCustomers = (): Customer[] => {
+  try {
+    const raw = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
+    if (!raw) return initialCustomers;
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return initialCustomers;
+
+    return parsed
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+      .filter((item) => typeof item.id === 'number' && typeof item.name === 'string' && typeof item.email === 'string')
+      .map((item): Customer => ({
+        id: item.id as number,
+        name: item.name as string,
+        email: item.email as string,
+        phone: typeof item.phone === 'string' ? item.phone : '',
+        orders: Number(item.orders) || 0,
+        spent: Number(item.spent) || 0,
+        type: item.type === 'VIP' || item.type === 'Repeat' || item.type === 'New' ? item.type : 'New',
+        status: item.status === 'Inactive' ? 'Inactive' : 'Active',
+        joined: typeof item.joined === 'string' ? item.joined : '',
+        location: typeof item.location === 'string' ? item.location : '',
+        lastPurchase: typeof item.lastPurchase === 'string' ? item.lastPurchase : 'Not available',
+        preferredCategories: Array.isArray(item.preferredCategories)
+          ? item.preferredCategories.filter((value): value is string => typeof value === 'string')
+          : [],
+      }));
+  } catch {
+    return initialCustomers;
+  }
+};
 
 const money = (amount: number) =>
   amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -132,21 +175,24 @@ const matchesCustomerOrder = (order: StoredOrder, customer: Customer) => {
 };
 
 export default function Customers() {
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
-  const [selected, setSelected] = useState<Customer | null>(initialCustomers[0]);
+  const [customers, setCustomers] = useState<Customer[]>(readStoredCustomers);
+  const [selected, setSelected] = useState<Customer | null>(() => readStoredCustomers()[0] ?? null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All Customers');
   const [statusFilter, setStatusFilter] = useState('All Statuses');
   const [page, setPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
-  const [menuId, setMenuId] = useState<number | null>(null);
   const [historyCustomer, setHistoryCustomer] = useState<Customer | null>(null);
   const [historyOrders, setHistoryOrders] = useState<StoredOrder[]>([]);
   const importRef = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState({
-    name: '', email: '', phone: '', location: '',
+  const [form, setForm] = useState<CustomerForm>({
+    name: '', email: '', phone: '', location: '', type: 'New', status: 'Active',
   });
+
+  useEffect(() => {
+    localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customers));
+  }, [customers]);
 
   const filtered = useMemo(() => customers.filter(customer => {
     const term = search.toLowerCase();
@@ -170,7 +216,7 @@ export default function Customers() {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', email: '', phone: '', location: '' });
+    setForm({ name: '', email: '', phone: '', location: '', type: 'New', status: 'Active' });
     setShowModal(true);
   };
 
@@ -181,9 +227,10 @@ export default function Customers() {
       email: customer.email,
       phone: customer.phone,
       location: customer.location,
+      type: customer.type,
+      status: customer.status,
     });
     setShowModal(true);
-    setMenuId(null);
   };
 
   const saveCustomer = (event: React.FormEvent) => {
@@ -191,17 +238,26 @@ export default function Customers() {
     if (!form.name.trim() || !form.email.trim()) return;
 
     if (editing) {
-      const updated = { ...editing, ...form };
+      const updated: Customer = {
+        ...editing,
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        location: form.location.trim(),
+      };
       setCustomers(prev => prev.map(c => c.id === editing.id ? updated : c));
       setSelected(updated);
     } else {
       const newCustomer: Customer = {
         id: Date.now(),
         ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        location: form.location.trim(),
         orders: 0,
         spent: 0,
-        type: 'New',
-        status: 'Active',
         joined: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         lastPurchase: 'No purchases yet',
         preferredCategories: [],
@@ -265,13 +321,6 @@ export default function Customers() {
   const closePurchaseHistory = () => {
     setHistoryCustomer(null);
     setHistoryOrders([]);
-  };
-
-  const deleteCustomer = (customer: Customer) => {
-    if (!window.confirm(`Delete ${customer.name} from this demo customer list?`)) return;
-    setCustomers(prev => prev.filter(c => c.id !== customer.id));
-    if (selected?.id === customer.id) setSelected(null);
-    setMenuId(null);
   };
 
   return (
@@ -371,7 +420,7 @@ export default function Customers() {
             <table className="customer-table">
               <thead><tr>
                 <th>#</th><th>Customer</th><th>Contact</th><th>Total Orders</th>
-                <th>Total Spent</th><th>Customer Type</th><th>Status</th><th>Joined On</th><th>Actions</th>
+                <th>Total Spent</th><th>Customer Type</th><th>Status</th><th>Joined On</th>
               </tr></thead>
               <tbody>
                 {visibleCustomers.map((customer, index) => (
@@ -384,19 +433,9 @@ export default function Customers() {
                     <td><span className={`customer-type-pill type-${customer.type.toLowerCase()}`}>{customer.type === 'VIP' && <Crown size={12} />}{customer.type}</span></td>
                     <td><span className={`customer-status-pill status-${customer.status.toLowerCase()}`}>{customer.status}</span></td>
                     <td>{customer.joined}</td>
-                    <td>
-                      <div className="customer-row-actions">
-                        <button title="View customer" onClick={e => { e.stopPropagation(); setSelected(customer); }}><Eye size={17} /></button>
-                        <button title="More actions" onClick={e => { e.stopPropagation(); setMenuId(menuId === customer.id ? null : customer.id); }}><MoreHorizontal size={18} /></button>
-                        {menuId === customer.id && <div className="customer-action-menu">
-                          <button onClick={() => openEdit(customer)}><Pencil size={14} /> Edit</button>
-                          <button onClick={() => deleteCustomer(customer)}><X size={14} /> Delete</button>
-                        </div>}
-                      </div>
-                    </td>
                   </tr>
                 ))}
-                {visibleCustomers.length === 0 && <tr><td colSpan={9} className="customer-empty">No customers found. Try changing your search or filters.</td></tr>}
+                {visibleCustomers.length === 0 && <tr><td colSpan={8} className="customer-empty">No customers found. Try changing your search or filters.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -541,6 +580,24 @@ export default function Customers() {
             <label>Email Address<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" /></label>
             <label>Phone Number<input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91 XXXXX XXXXX" /></label>
             <label>Location<input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="City, State, Country" /></label>
+            <div className="customer-modal-select-grid">
+              <label>
+                Customer Type
+                <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value as CustomerType })}>
+                  <option value="New">New</option>
+                  <option value="Repeat">Repeat</option>
+                  <option value="VIP">VIP</option>
+                </select>
+              </label>
+              <label>
+                Customer Status
+                <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value as CustomerStatus })}>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </label>
+            </div>
+            <p className="customer-modal-helper">Customer type and status can be adjusted by the admin. Use completed purchase history and recent activity when assigning them.</p>
             <div className="customer-modal-actions">
               <button type="button" className="customer-btn customer-btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
               <button type="submit" className="customer-btn customer-btn-primary">{editing ? 'Save Changes' : 'Add Customer'}</button>

@@ -432,7 +432,7 @@
 
 .customer-table {
   width: 100%;
-  min-width: 930px;
+  min-width: 850px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -552,62 +552,6 @@
 .status-inactive {
   color: #b23e40;
   background: #ffe6e5;
-}
-
-.customer-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.customer-row-actions > button {
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  color: #56677b;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.customer-row-actions > button:hover {
-  color: #a87829;
-  background: #f9f1e3;
-}
-
-.customer-action-menu {
-  position: absolute;
-  z-index: 10;
-  right: 8px;
-  top: 38px;
-  width: 115px;
-  padding: 5px;
-  background: #fff;
-  border: 1px solid #ece5db;
-  border-radius: 9px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-}
-
-.customer-action-menu button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px;
-  color: #34445a;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  text-align: left;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.customer-action-menu button:hover {
-  background: #f8f4ed;
 }
 
 .customer-empty {
@@ -920,9 +864,51 @@
   font-size: 12px;
 }
 
-.customer-modal > label input:focus {
+.customer-modal > label input:focus,
+.customer-modal > label select:focus,
+.customer-modal-select-grid select:focus {
   border-color: #b78a43;
   box-shadow: 0 0 0 3px rgba(183, 138, 67, 0.12);
+}
+
+.customer-modal > label select,
+.customer-modal-select-grid select {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 12px;
+  color: #152b41;
+  background: #fff;
+  border: 1px solid #dedbd5;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.customer-modal-select-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.customer-modal-select-grid label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 15px;
+  color: #314359;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.customer-modal-helper {
+  margin: -2px 0 14px;
+  color: #8a7d6d;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .customer-modal-actions {
@@ -973,6 +959,11 @@
 }
 
 @media (max-width: 650px) {
+  .customer-modal-select-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
   .customers-page {
     padding: 18px 13px 30px;
   }
